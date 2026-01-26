@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_','-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ?? config('app.name', 'SchoolApp') }}</title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        @keyframes floaty { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-8px);} }
+        .floaty { animation: floaty 7s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F6F7FB] text-slate-900">
+
+<div class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -top-28 -left-28 h-[34rem] w-[34rem] rounded-full bg-white/70 blur-3xl"></div>
+    <div class="absolute top-24 -right-28 h-[34rem] w-[34rem] rounded-full bg-white/60 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/4 h-[34rem] w-[34rem] rounded-full bg-white/50 blur-3xl"></div>
+</div>
+
+<div class="min-h-screen grid place-items-center px-4 py-10">
+    <div class="w-full max-w-md">
+
+        <div class="mb-6 flex items-center justify-between">
+            <a href="{{ url('/') }}" class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-2xl bg-black text-white grid place-items-center shadow-sm">
+                    <span class="text-sm font-semibold">AR</span>
+                </div>
+                <div class="leading-tight">
+                    <div class="text-sm font-semibold">{{ config('app.name', 'SchoolApp') }}</div>
+                    <div class="text-xs text-slate-500">Connexion sécurisée</div>
+                </div>
+            </a>
+            <a href="{{ url('/') }}" class="text-sm font-semibold text-slate-700 hover:underline">Retour</a>
+        </div>
+
+        <div class="floaty rounded-[32px] border border-black/5 bg-white/70 backdrop-blur-2xl p-6 shadow-[0_28px_70px_-50px_rgba(0,0,0,.55)]">
+            {{ $slot }}
+        </div>
+
+        <div class="mt-6 text-center text-xs text-slate-500">
+            Besoin d’aide ? <span class="font-semibold text-slate-700">yvceen@gmail.com</span>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
