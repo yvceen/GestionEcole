@@ -23,15 +23,48 @@
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <div class="text-sm font-semibold text-slate-900">{{ $s->name }}</div>
-                        <div class="mt-1 text-xs text-slate-500">Slug: <span class="font-semibold text-slate-900">{{ $s->slug }}</span></div>
+                        <div class="mt-1 text-xs text-slate-500">
+                            Slug: <span class="font-semibold text-slate-900">{{ $s->slug }}</span>
+                        </div>
                         <div class="mt-2 text-xs text-slate-500">
                             Utilisateurs: <span class="font-semibold text-slate-900">{{ $s->users_count }}</span>
                         </div>
+
+                        <div class="mt-3">
+                            @if($s->is_active)
+                                <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                                    Active
+                                </span>
+                            @else
+                                <span class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800">
+                                    Inactive
+                                </span>
+                            @endif
+                        </div>
                     </div>
 
-                    <span class="inline-flex items-center rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
-                        ID: {{ $s->id }}
-                    </span>
+                    <div class="flex flex-col items-end gap-2">
+                        <span class="inline-flex items-center rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                            ID: {{ $s->id }}
+                        </span>
+
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('super.schools.edit', $s) }}"
+                               class="rounded-xl border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50">
+                                Modifier
+                            </a>
+
+                            <form method="POST" action="{{ route('super.schools.destroy', $s) }}"
+                                  onsubmit="return confirm('⚠️ Suppression définitive. Tout ce qui est lié à cette école sera supprimé (élèves, classes, cours, devoirs...). Continuer ?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">
+                                    Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
         @endforeach

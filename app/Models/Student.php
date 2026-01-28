@@ -40,4 +40,10 @@ class Student extends Model
         return $this->hasOne(\App\Models\ParentStudentFee::class, 'student_id');
     }
    
+    public function notes(): HasMany
+    {
+        return $this->hasMany(StudentNote::class);
+    }
+
+    
 }

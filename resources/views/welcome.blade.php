@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{{ config('app.name', 'SchoolApp') }}</title>
+    <title>{{ config('schoolApp', 'SchoolApp') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -33,11 +33,11 @@
                 {{-- Brand --}}
                 <div class="flex items-center gap-3">
                     <div class="h-10 w-10 rounded-2xl bg-black text-white grid place-items-center shadow-sm shadow-black/10">
-                        <span class="text-sm font-semibold">AR</span>
+                        <span class="text-sm font-semibold">SA</span>
                     </div>
                     <div class="leading-tight">
                         <div class="text-sm font-semibold text-slate-900">
-                            {{ config('app.name', 'SchoolApp') }}
+                            {{ config('SchoolApp', 'SchoolApp') }}
                         </div>
                         <div class="text-xs text-slate-500">
                             Plateforme de gestion scolaire

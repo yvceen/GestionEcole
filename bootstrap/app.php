@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\DirectorOnly;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,9 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // ✅ Register middleware aliases هنا
         $middleware->alias([
+            'director' => \App\Http\Middleware\DirectorOnly::class,
             'super_admin' => \App\Http\Middleware\SuperAdmin::class,
             'parent'      => \App\Http\Middleware\ParentOnly::class,   // ✅ زيد هادي
             'admin' => \App\Http\Middleware\AdminOnly::class,
+            'teacher' => \App\Http\Middleware\TeacherOnly::class,
         ]);
 
         // ✅ Web middleware stack
@@ -34,3 +37,5 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->create();
+
+    

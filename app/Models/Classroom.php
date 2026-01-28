@@ -8,6 +8,7 @@ use App\Models\Concerns\BelongsToSchool;
 class Classroom extends Model
 {
     use BelongsToSchool;
+
     protected $fillable = ['level_id','section','name','sort_order','is_active'];
 
     public function level()
@@ -24,6 +25,12 @@ class Classroom extends Model
     {
         return $this->hasOne(\App\Models\ClassroomFee::class);
     }
-   
-    
+
+    // ✅ حيدنا type-hint باش مايبقاش كيتخلط App\Models\BelongsToMany مع Illuminate...
+    public function teachers()
+    {
+        return $this->belongsToMany(\App\Models\User::class, 'classroom_teacher', 'classroom_id', 'teacher_id')
+            ->withPivot(['school_id','assigned_by_user_id'])
+            ->withTimestamps();
+    }
 }

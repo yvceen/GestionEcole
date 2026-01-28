@@ -43,9 +43,11 @@
             <label class="block text-sm font-semibold mb-1">Rôle</label>
             <select name="role" class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5" required>
                 <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin</option>
+                <option value="director" @selected(old('role', $user->role) === 'director')>Directeur</option>
                 <option value="teacher" @selected(old('role', $user->role) === 'teacher')>Enseignant</option>
                 <option value="parent" @selected(old('role', $user->role) === 'parent')>Parent</option>
             </select>
+            <p class="mt-1 text-xs text-slate-500">Le directeur est limité aux fonctionnalités pédagogiques.</p>
         </div>
 
         <div>

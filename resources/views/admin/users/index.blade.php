@@ -16,7 +16,7 @@
                        name="q"
                        value="{{ $q ?? '' }}"
                        autocomplete="off"
-                       placeholder="Rechercher (nom ou e-mail)…"
+                       placeholder="Rechercher (nom, e-mail, téléphone)…"
                        class="w-full rounded-2xl border border-black/10 bg-white/80 px-4 py-2.5 pr-10 text-sm shadow-sm
                               focus:outline-none focus:ring-4 focus:ring-black/10" />
 
@@ -43,6 +43,7 @@
                 $roles = [
                     '' => 'Tous',
                     'admin' => 'Admins',
+                    'director' => 'Directeurs',
                     'teacher' => 'Enseignants',
                     'parent' => 'Parents',
                 ];
@@ -66,8 +67,10 @@
 
     <div class="mt-6 overflow-hidden rounded-[28px] border border-black/10 bg-white/80 shadow-sm">
         <div class="border-b border-black/10 bg-white/60 px-5 py-4 flex items-center justify-between">
-            <div class="text-sm font-semibold text-slate-900">Tous les utilisateurs</div>
-            <div class="text-xs text-slate-500">Résultats: <span class="font-semibold text-slate-900">{{ $users->total() }}</span></div>
+            <div class="text-sm font-semibold text-slate-900">Liste des utilisateurs</div>
+            <div class="text-xs text-slate-500">
+                Résultats : <span class="font-semibold text-slate-900">{{ $users->total() }}</span>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -84,6 +87,15 @@
 
                 <tbody class="divide-y divide-black/5">
                     @forelse($users as $u)
+                        @php
+                            $roleLabel = match($u->role) {
+                                'teacher' => 'Enseignant',
+                                'parent' => 'Parent',
+                                'director' => 'Directeur',
+                                default => 'Admin',
+                            };
+                        @endphp
+
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="p-4">{{ $u->id }}</td>
 
@@ -93,7 +105,7 @@
 
                             <td class="p-4">
                                 <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                                    {{ $u->role === 'teacher' ? 'Enseignant' : ($u->role === 'parent' ? 'Parent' : 'Admin') }}
+                                    {{ $roleLabel }}
                                 </span>
                             </td>
 
