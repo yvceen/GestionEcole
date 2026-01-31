@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudentFeePlanController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\TeacherPedagogyController;
+use App\Http\Controllers\Admin\SubjectController;
 
 // Super admin controllers
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperDashboardController;
@@ -24,6 +26,9 @@ use App\Http\Controllers\Parent\HomeworksController as ParentHomeworksController
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
 use App\Http\Controllers\Teacher\CourseController as TeacherCourseController;
 use App\Http\Controllers\Teacher\HomeworkController as TeacherHomeworkController;
+use App\Http\Controllers\Teacher\AssessmentsController as TeacherAssessmentsController;
+use App\Http\Controllers\Teacher\GradesController as TeacherGradesController;
+use App\Http\Controllers\Teacher\AttendanceController as TeacherAttendanceController;
 
 // Director controllers
 use App\Http\Controllers\Director\DashboardController as DirectorDashboardController;
@@ -33,27 +38,32 @@ use App\Http\Controllers\Director\StudentsController as DirectorStudentsControll
 use App\Http\Controllers\Director\ParentsController as DirectorParentsController;
 use App\Http\Controllers\Director\ExportsController as DirectorExportsController;
 
+use App\Http\Controllers\Director\ResultsController as DirectorResultsController;
+use App\Http\Controllers\Director\StudentFicheController as DirectorStudentFicheController;
+use App\Http\Controllers\Director\SupportController as DirectorSupportController;
+use App\Http\Controllers\Director\CouncilController as DirectorCouncilController;
+use App\Http\Controllers\Director\ReportsController as DirectorReportsController;
+
 // Director middleware
 use App\Http\Middleware\DirectorOnly;
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | Public
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::get('/', function () {
-    // ✅ حل مشكل "بعد login كيرجع للـ landing"
+    // ✅ بعد login ما يرجعش للـ landing
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
-
     return view('welcome');
 });
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | After login redirect
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::get('/dashboard', function () {
     $user = auth()->user();
@@ -70,9 +80,9 @@ Route::get('/dashboard', function () {
 })->middleware('auth')->name('dashboard');
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | Language
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::get('/lang/{locale}', function ($locale) {
     if (!in_array($locale, ['en', 'fr', 'ar'])) abort(400);
@@ -81,9 +91,9 @@ Route::get('/lang/{locale}', function ($locale) {
 })->name('lang.switch');
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | Authenticated (common)
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
     Route::get('/profile',   [ProfileController::class, 'edit'])->name('profile.edit');
@@ -94,9 +104,9 @@ Route::middleware('auth')->group(function () {
 require __DIR__ . '/auth.php';
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | ADMIN (School Admin)
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::prefix('admin')
     ->middleware(['auth', 'admin'])
@@ -143,12 +153,24 @@ Route::prefix('admin')
         Route::resource('users', UserController::class)->except(['show']);
         Route::get('/users/suggest', [UserController::class, 'suggest'])->name('users.suggest');
         Route::get('/users/suggest-parents', [UserController::class, 'suggestParents'])->name('users.suggest_parents');
+
+        // ✅ Matières (Subjects) CRUD
+        Route::resource('subjects', SubjectController::class)->except(['show']);
+
+        // ✅ Pédagogie enseignants
+        Route::get('/teachers/pedagogy', [TeacherPedagogyController::class, 'index'])->name('teachers.pedagogy');
+
+        // ✅ الأساس: PUT (كيوافق @method('PUT'))
+        Route::put('/teachers/{teacher}/pedagogy', [TeacherPedagogyController::class, 'update'])->name('teachers.pedagogy.update');
+
+        // ✅ fallback: POST باش ما يتكسر والو إذا شي view قديم كيدير POST
+        Route::post('/teachers/{teacher}/pedagogy', [TeacherPedagogyController::class, 'update']);
     });
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | SUPER ADMIN
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::prefix('super')
     ->middleware(['auth', 'super_admin'])
@@ -167,9 +189,9 @@ Route::prefix('super')
     });
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | TEACHER
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::prefix('teacher')
     ->middleware(['auth', 'teacher'])
@@ -178,19 +200,32 @@ Route::prefix('teacher')
 
         Route::get('/', [TeacherDashboardController::class, 'index'])->name('dashboard');
 
+        // Courses
         Route::get('/courses', [TeacherCourseController::class, 'index'])->name('courses.index');
         Route::get('/courses/create', [TeacherCourseController::class, 'create'])->name('courses.create');
         Route::post('/courses', [TeacherCourseController::class, 'store'])->name('courses.store');
 
+        // Homeworks
         Route::get('/homeworks', [TeacherHomeworkController::class, 'index'])->name('homeworks.index');
         Route::get('/homeworks/create', [TeacherHomeworkController::class, 'create'])->name('homeworks.create');
         Route::post('/homeworks', [TeacherHomeworkController::class, 'store'])->name('homeworks.store');
+
+        // ✅ New modules
+        Route::get('/assessments', [TeacherAssessmentsController::class, 'index'])->name('assessments.index');
+        Route::get('/assessments/create', [TeacherAssessmentsController::class, 'create'])->name('assessments.create');
+        Route::post('/assessments', [TeacherAssessmentsController::class, 'store'])->name('assessments.store');
+
+        Route::get('/grades', [TeacherGradesController::class, 'index'])->name('grades.index');
+        Route::post('/grades', [TeacherGradesController::class, 'store'])->name('grades.store');
+
+        Route::get('/attendance', [TeacherAttendanceController::class, 'index'])->name('attendance.index');
+        Route::post('/attendance', [TeacherAttendanceController::class, 'store'])->name('attendance.store');
     });
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | PARENT
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::prefix('parent')
     ->middleware(['auth', 'parent'])
@@ -210,9 +245,9 @@ Route::prefix('parent')
     });
 
 /*
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 | DIRECTOR (Pedagogique only)
-|--------------------------------------------------------------------------|
+|--------------------------------------------------------------------------
 */
 Route::prefix('director')
     ->middleware(['auth', DirectorOnly::class])
@@ -234,4 +269,17 @@ Route::prefix('director')
         Route::get('/parents', [DirectorParentsController::class, 'index'])->name('parents.index');
 
         Route::get('/exports/monthly.csv', [DirectorExportsController::class, 'monthlyCsv'])->name('exports.monthly_csv');
+
+        // ✅ New modules
+        Route::get('/results', [DirectorResultsController::class, 'index'])->name('results.index');
+        Route::get('/students/{student}/fiche', [DirectorStudentFicheController::class, 'show'])->name('students.fiche');
+        Route::get('/support', [DirectorSupportController::class, 'index'])->name('support.index');
+
+        Route::get('/councils', [DirectorCouncilController::class, 'index'])->name('councils.index');
+        Route::get('/councils/create', [DirectorCouncilController::class, 'create'])->name('councils.create');
+        Route::post('/councils', [DirectorCouncilController::class, 'store'])->name('councils.store');
+
+        Route::get('/reports', [DirectorReportsController::class, 'index'])->name('reports.index');
+        Route::get('/reports/create', [DirectorReportsController::class, 'create'])->name('reports.create');
+        Route::post('/reports', [DirectorReportsController::class, 'store'])->name('reports.store');
     });

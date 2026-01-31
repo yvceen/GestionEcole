@@ -7,8 +7,8 @@ use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\Homework;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class TeachersController extends Controller
 {
@@ -17,31 +17,73 @@ class TeachersController extends Controller
         $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
         if (!$schoolId) abort(403, 'School context missing.');
 
-        $q = trim((string)$request->get('q',''));
+        $q = trim((string) $request->get('q', ''));
 
-        $teachers = User::where('school_id',$schoolId)
-            ->where('role','teacher')
-            ->when($q !== '', fn($qq)=>$qq->where('name','like',"%$q%"))
+        $teachers = User::query()
+            ->where('school_id', $schoolId)
+            ->where('role', 'teacher')
+            ->when($q !== '', fn ($qq) => $qq->where('name', 'like', "%{$q}%"))
             ->with(['teacherClassrooms.level'])
             ->orderBy('name')
             ->get();
 
-        // per teacher stats
-        $teachers = $teachers->map(function($t) use ($schoolId) {
-            $t->courses_count = Course::where('school_id',$schoolId)->where('teacher_id',$t->id)->count();
-            $t->homeworks_count = Homework::where('school_id',$schoolId)->where('teacher_id',$t->id)->count();
+        // ✅ FIX: stats safe (ila teacher_id ma kaynch f courses/homeworks)
+        $coursesHasTeacherId   = Schema::hasColumn('courses', 'teacher_id');
+        $homeworksHasTeacherId = Schema::hasColumn('homeworks', 'teacher_id');
 
-            $lastCourse = Course::where('school_id',$schoolId)->where('teacher_id',$t->id)->latest()->value('created_at');
-            $lastHomework = Homework::where('school_id',$schoolId)->where('teacher_id',$t->id)->latest()->value('created_at');
+        $teachers = $teachers->map(function ($t) use ($schoolId, $coursesHasTeacherId, $homeworksHasTeacherId) {
 
-            $t->last_activity = collect([$lastCourse,$lastHomework])->filter()->sortDesc()->first();
+            // defaults (باش ما يطيحش view)
+            $t->courses_count = 0;
+            $t->homeworks_count = 0;
+            $t->last_activity = null;
+
+            $lastCourse = null;
+            $lastHomework = null;
+
+            // Courses stats
+            if ($coursesHasTeacherId) {
+                $t->courses_count = Course::query()
+                    ->where('school_id', $schoolId)
+                    ->where('teacher_id', $t->id)
+                    ->count();
+
+                $lastCourse = Course::query()
+                    ->where('school_id', $schoolId)
+                    ->where('teacher_id', $t->id)
+                    ->latest('created_at')
+                    ->value('created_at');
+            }
+
+            // Homeworks stats
+            if ($homeworksHasTeacherId) {
+                $t->homeworks_count = Homework::query()
+                    ->where('school_id', $schoolId)
+                    ->where('teacher_id', $t->id)
+                    ->count();
+
+                $lastHomework = Homework::query()
+                    ->where('school_id', $schoolId)
+                    ->where('teacher_id', $t->id)
+                    ->latest('created_at')
+                    ->value('created_at');
+            }
+
+            $t->last_activity = collect([$lastCourse, $lastHomework])
+                ->filter()
+                ->sortDesc()
+                ->first();
 
             return $t;
         });
 
-        $classrooms = Classroom::where('school_id',$schoolId)->with('level')->orderBy('name')->get(['id','name','level_id']);
+        $classrooms = Classroom::query()
+            ->where('school_id', $schoolId)
+            ->with('level')
+            ->orderBy('name')
+            ->get(['id', 'name', 'level_id']);
 
-        return view('director.teachers.index', compact('teachers','classrooms','q'));
+        return view('director.teachers.index', compact('teachers', 'classrooms', 'q'));
     }
 
     public function toggleActive(Request $request, User $teacher)
@@ -49,9 +91,9 @@ class TeachersController extends Controller
         $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
         if (!$schoolId) abort(403, 'School context missing.');
 
-        abort_unless($teacher->school_id == $schoolId && $teacher->role === 'teacher', 404);
+        abort_unless((int) $teacher->school_id === (int) $schoolId && $teacher->role === 'teacher', 404);
 
-        $teacher->is_active = !((bool)$teacher->is_active);
+        $teacher->is_active = !((bool) $teacher->is_active);
         $teacher->save();
 
         return back()->with('success', 'Statut mis à jour ✅');
@@ -62,16 +104,20 @@ class TeachersController extends Controller
         $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
         if (!$schoolId) abort(403, 'School context missing.');
 
-        abort_unless($teacher->school_id == $schoolId && $teacher->role === 'teacher', 404);
+        abort_unless((int) $teacher->school_id === (int) $schoolId && $teacher->role === 'teacher', 404);
 
         $classroomIds = collect($request->input('classrooms', []))
-            ->map(fn($v)=>(int)$v)
+            ->map(fn ($v) => (int) $v)
             ->filter()
             ->values()
             ->all();
 
         // verify classrooms belong to this school
-        $validIds = Classroom::where('school_id',$schoolId)->whereIn('id',$classroomIds)->pluck('id')->all();
+        $validIds = Classroom::query()
+            ->where('school_id', $schoolId)
+            ->whereIn('id', $classroomIds)
+            ->pluck('id')
+            ->all();
 
         // sync pivot with pivot data
         $syncData = [];

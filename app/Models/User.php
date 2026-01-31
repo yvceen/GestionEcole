@@ -28,7 +28,7 @@ class User extends Authenticatable
         'phone',
         'password',
         'role',
-        'is_active', // إذا موجودة فـ DB (إذا ماعندكش تجاهلها فالـ forms)
+        'is_active',
     ];
 
     protected $hidden = [
@@ -40,10 +40,16 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_active' => 'boolean',
+            'password'          => 'hashed',
+            'is_active'         => 'boolean',
         ];
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relations
+    |--------------------------------------------------------------------------
+    */
 
     public function school()
     {
@@ -60,15 +66,29 @@ class User extends Authenticatable
         return $this->hasMany(\App\Models\Student::class, 'parent_user_id');
     }
 
-    // ✅ used by director module (assign teacher ↔ classrooms)
+    // ✅ assign teacher ↔ classrooms (موجود عندك و خدام)
     public function teacherClassrooms(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\Classroom::class, 'classroom_teacher', 'teacher_id', 'classroom_id')
-            ->withPivot(['school_id','assigned_by_user_id'])
+            ->withPivot(['school_id', 'assigned_by_user_id'])
             ->withTimestamps();
     }
 
-    // ✅ if you have StudentNote later
+    // ✅ teacher ↔ subjects (matières)
+    public function subjects(): BelongsToMany
+    {
+        return $this->belongsToMany(\App\Models\Subject::class, 'teacher_subject', 'teacher_id', 'subject_id')
+            ->withPivot(['school_id', 'assigned_by_user_id'])
+            ->withTimestamps();
+    }
+
+    // ✅ Notes données par l’enseignant
+    public function gradesGiven(): HasMany
+    {
+        return $this->hasMany(\App\Models\Grade::class, 'teacher_id');
+    }
+
+    // ✅ StudentNote (إلا كانت عندك)
     public function studentNotes(): HasMany
     {
         return $this->hasMany(\App\Models\StudentNote::class, 'created_by_user_id');

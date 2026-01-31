@@ -1,17 +1,33 @@
-@props(['title' => 'Directeur'])
+@props(['title' => 'Espace Directeur'])
 
 @php
-    $user = auth()->user();
+    use Illuminate\Support\Facades\Route;
+
+    $user  = auth()->user();
     $route = request()->route()?->getName() ?? '';
-    $is = fn($name) => str_starts_with($route, $name);
+    $is    = fn($name) => str_starts_with($route, $name);
 
     $nav = [
-        ['label' => 'Dashboard',  'route' => 'director.dashboard',   'active' => $route === 'director.dashboard'],
-        ['label' => 'Monitoring', 'route' => 'director.monitoring',  'active' => $route === 'director.monitoring'],
-        ['label' => 'Teachers',   'route' => 'director.teachers.index', 'active' => $is('director.teachers')],
-        ['label' => 'Students',   'route' => 'director.students.index', 'active' => $is('director.students')],
-        ['label' => 'Parents',    'route' => 'director.parents.index',  'active' => $is('director.parents')],
+        ['label' => 'Tableau de bord', 'route' => 'director.dashboard', 'active' => $route === 'director.dashboard'],
+        ['label' => 'Monitoring', 'route' => 'director.monitoring', 'active' => $route === 'director.monitoring'],
+        ['label' => 'Enseignants', 'route' => 'director.teachers.index', 'active' => $is('director.teachers')],
+        ['label' => 'Élèves', 'route' => 'director.students.index', 'active' => $is('director.students')],
+        ['label' => 'Parents', 'route' => 'director.parents.index', 'active' => $is('director.parents')],
     ];
+
+    // ✅ New (only if routes exist)
+    if (Route::has('director.results.index')) {
+        $nav[] = ['label' => 'Résultats & analyses', 'route' => 'director.results.index', 'active' => $is('director.results')];
+    }
+    if (Route::has('director.support.index')) {
+        $nav[] = ['label' => 'Élèves en difficulté', 'route' => 'director.support.index', 'active' => $is('director.support')];
+    }
+    if (Route::has('director.councils.index')) {
+        $nav[] = ['label' => 'Conseils de classe', 'route' => 'director.councils.index', 'active' => $is('director.councils')];
+    }
+    if (Route::has('director.reports.index')) {
+        $nav[] = ['label' => 'Rapports pédagogiques', 'route' => 'director.reports.index', 'active' => $is('director.reports')];
+    }
 @endphp
 
 <!doctype html>
@@ -50,7 +66,7 @@
                         </div>
                         <div class="leading-tight">
                             <div class="text-sm font-semibold">{{ $title }}</div>
-                            <div class="text-xs text-slate-500">Pedagogical Monitoring</div>
+                            <div class="text-xs text-slate-500">Suivi pédagogique</div>
                         </div>
                     </div>
 
@@ -63,7 +79,7 @@
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button class="rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">
-                                Logout
+                                Déconnexion
                             </button>
                         </form>
                     </div>
@@ -83,7 +99,7 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="truncate text-sm font-semibold text-slate-900">{{ $user?->name }}</div>
-                                <div class="text-xs text-slate-500">Director Space</div>
+                                <div class="text-xs text-slate-500">Espace directeur</div>
                             </div>
                         </div>
 
@@ -101,16 +117,18 @@
                         </nav>
 
                         <div class="mt-4 rounded-2xl border border-black/5 bg-white/60 p-4 text-xs text-slate-600">
-                            Tips: Use Monitoring filters to find missing activity (no courses/homeworks).
+                            Astuce : consultez le monitoring pour repérer les classes sans cours/évaluations cette semaine.
                         </div>
 
-                        <div class="mt-3">
-                            <a href="{{ route('director.exports.monthly_csv') }}"
-                               class="inline-flex w-full items-center justify-between rounded-2xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 hover:bg-white/80">
-                                Export Monthly CSV
-                                <span>↓</span>
-                            </a>
-                        </div>
+                        @if(\Illuminate\Support\Facades\Route::has('director.exports.monthly_csv'))
+                            <div class="mt-3">
+                                <a href="{{ route('director.exports.monthly_csv') }}"
+                                   class="inline-flex w-full items-center justify-between rounded-2xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 hover:bg-white/80">
+                                    Export mensuel (CSV)
+                                    <span>↓</span>
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </aside>
 
