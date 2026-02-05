@@ -41,11 +41,7 @@
                 Se souvenir de moi
             </label>
 
-            @if (Route::has('password.request'))
-                <a class="text-sm font-semibold text-slate-700 hover:underline" href="{{ route('password.request') }}">
-                    Mot de passe oublié ?
-                </a>
-            @endif
+            
         </div>
 
         <button type="submit"

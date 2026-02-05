@@ -23,17 +23,23 @@ class SupportPlan extends Model
 
     protected $casts = [
         'start_date' => 'date',
-        'end_date' => 'date',
-        'is_active' => 'boolean',
+        'end_date'   => 'date',
+        'is_active'  => 'boolean',
     ];
 
     public function student()
     {
-        return $this->belongsTo(Student::class);
+        return $this->belongsTo(\App\Models\Student::class, 'student_id');
     }
 
     public function classroom()
     {
-        return $this->belongsTo(Classroom::class);
+        return $this->belongsTo(\App\Models\Classroom::class, 'classroom_id');
+    }
+
+    // ✅ مفيد باش المدير/الإداري يعرف شكون اللي دار Plan
+    public function createdBy()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'created_by_user_id');
     }
 }

@@ -5,7 +5,7 @@
             <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">Tableau de bord</h1>
             <p class="mt-1 text-sm text-slate-500">Aperçu des élèves, des utilisateurs et des revenus.</p>
         </div>
-
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         {{-- Quick actions (top right) --}}
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.students.create') }}"
@@ -321,7 +321,7 @@
 
             {{-- Small footer --}}
             <div class="mt-4 text-xs text-slate-500">
-                Astuce: إذا بغيتي تشوف شهر آخر، كليك عليه فـ chart.
+                Astuce:chart.
             </div>
         </div>
     </div>

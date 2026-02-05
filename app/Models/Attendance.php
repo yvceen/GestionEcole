@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\BelongsToSchool;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Attendance extends Model
 {
@@ -23,13 +24,19 @@ class Attendance extends Model
         'date' => 'date',
     ];
 
-    public function student()
+    public function student(): BelongsTo
     {
-        return $this->belongsTo(Student::class);
+        return $this->belongsTo(\App\Models\Student::class, 'student_id');
     }
 
-    public function classroom()
+    public function classroom(): BelongsTo
     {
-        return $this->belongsTo(Classroom::class);
+        return $this->belongsTo(\App\Models\Classroom::class, 'classroom_id');
+    }
+
+    // ✅ اللي علّم الغياب (teacher/admin/director)
+    public function markedBy(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class, 'marked_by_user_id');
     }
 }

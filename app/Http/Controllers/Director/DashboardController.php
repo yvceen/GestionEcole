@@ -12,7 +12,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-
 class DashboardController extends Controller
 {
     public function index(Request $request)
@@ -24,11 +23,13 @@ class DashboardController extends Controller
         $startOfWeek = $now->copy()->startOfWeek(Carbon::MONDAY);
         $endOfWeek   = $now->copy()->endOfWeek(Carbon::SUNDAY);
 
-        $studentsCount  = Student::where('school_id', $schoolId)->count();
-        $classroomsCount= Classroom::where('school_id', $schoolId)->count();
-        $teachersCount  = User::where('school_id', $schoolId)->where('role','teacher')->count();
-        $parentsCount   = User::where('school_id', $schoolId)->where('role','parent')->count();
+        // KPIs
+        $studentsCount   = Student::where('school_id', $schoolId)->count();
+        $classroomsCount = Classroom::where('school_id', $schoolId)->count();
+        $teachersCount   = User::where('school_id', $schoolId)->where('role', 'teacher')->count();
+        $parentsCount    = User::where('school_id', $schoolId)->where('role', 'parent')->count();
 
+        // Activity this week
         $coursesThisWeek = Course::where('school_id', $schoolId)
             ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
             ->count();
@@ -48,11 +49,11 @@ class DashboardController extends Controller
             })
             ->orderBy('name')
             ->limit(10)
-            ->get(['id','name']);
+            ->get(['id', 'name']);
 
         // Alerts: teachers with 0 homeworks this week
         $teachersNoHomeworks = User::where('school_id', $schoolId)
-            ->where('role','teacher')
+            ->where('role', 'teacher')
             ->whereNotExists(function ($q) use ($schoolId, $startOfWeek, $endOfWeek) {
                 $q->select(DB::raw(1))
                     ->from('homeworks')
@@ -62,11 +63,11 @@ class DashboardController extends Controller
             })
             ->orderBy('name')
             ->limit(10)
-            ->get(['id','name','is_active']);
+            ->get(['id', 'name', 'is_active']);
 
-        // Ranking (Top 20) classrooms by “no courses this week”
+        // Lagging classrooms (Top 20) by lowest activity (courses + homeworks)
         $laggingClassrooms = Classroom::where('school_id', $schoolId)
-            ->select(['id','name'])
+            ->select(['id', 'name'])
             ->withCount([
                 'teachers as teachers_count' => function ($q) use ($schoolId) {
                     $q->where('users.school_id', $schoolId);
@@ -74,24 +75,58 @@ class DashboardController extends Controller
             ])
             ->get()
             ->map(function ($c) use ($schoolId, $startOfWeek, $endOfWeek) {
-                $c->courses_week = Course::where('school_id',$schoolId)->where('classroom_id',$c->id)
-                    ->whereBetween('created_at',[$startOfWeek,$endOfWeek])->count();
-                $c->homeworks_week = Homework::where('school_id',$schoolId)->where('classroom_id',$c->id)
-                    ->whereBetween('created_at',[$startOfWeek,$endOfWeek])->count();
+                $c->courses_week = Course::where('school_id', $schoolId)
+                    ->where('classroom_id', $c->id)
+                    ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
+                    ->count();
+
+                $c->homeworks_week = Homework::where('school_id', $schoolId)
+                    ->where('classroom_id', $c->id)
+                    ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
+                    ->count();
+
+                $c->activity_week = (int)$c->courses_week + (int)$c->homeworks_week;
+
                 return $c;
             })
-            ->sortBy(function($c){
-                // more “late” = fewest items
-                return ($c->courses_week + $c->homeworks_week);
-            })
+            ->sortBy(fn($c) => $c->activity_week)
             ->take(20)
             ->values();
 
+        // ✅ مؤشرات إضافية (غير حسابات، ما كتمسّش DB)
+        $activeTeachers = User::where('school_id', $schoolId)->where('role', 'teacher')->where('is_active', 1)->count();
+        $inactiveTeachers = max(0, $teachersCount - $activeTeachers);
+
+        // نسبة الأقسام اللي عندها cours هذا الأسبوع
+        $classroomsWithCoursesCount = max(0, $classroomsCount - $classroomsNoCourses->count());
+        $coverageCoursesPct = $classroomsCount > 0 ? round(($classroomsWithCoursesCount / $classroomsCount) * 100) : 0;
+
+        // نسبة الأساتذة اللي دارو homework هذا الأسبوع
+        $teachersWithHomeworksCount = max(0, $teachersCount - $teachersNoHomeworks->count());
+        $coverageHomeworksPct = $teachersCount > 0 ? round(($teachersWithHomeworksCount / $teachersCount) * 100) : 0;
+
+        // “État global” بسيط للمُدير
+        $globalStatus = 'OK';
+        if ($coverageCoursesPct < 60 || $coverageHomeworksPct < 60) $globalStatus = 'CRITIQUE';
+        elseif ($coverageCoursesPct < 85 || $coverageHomeworksPct < 85) $globalStatus = 'ATTENTION';
+
         return view('director.dashboard', compact(
-            'studentsCount','classroomsCount','teachersCount','parentsCount',
-            'coursesThisWeek','homeworksThisWeek',
-            'classroomsNoCourses','teachersNoHomeworks',
-            'laggingClassrooms','startOfWeek','endOfWeek'
+            'studentsCount',
+            'classroomsCount',
+            'teachersCount',
+            'parentsCount',
+            'coursesThisWeek',
+            'homeworksThisWeek',
+            'classroomsNoCourses',
+            'teachersNoHomeworks',
+            'laggingClassrooms',
+            'startOfWeek',
+            'endOfWeek',
+            'activeTeachers',
+            'inactiveTeachers',
+            'coverageCoursesPct',
+            'coverageHomeworksPct',
+            'globalStatus'
         ));
     }
 }

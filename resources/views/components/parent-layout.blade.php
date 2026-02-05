@@ -1,3 +1,4 @@
+{{-- resources/views/components/parent-layout.blade.php --}}
 @props([
     'title' => 'Espace Parent',
 ])
@@ -5,7 +6,7 @@
 @php
     $user = auth()->user();
 
-    // route names (بدّلهم إلا كانو مختلفين عندك)
+    // routes exist in your app
     $rDashboard = route('parent.dashboard');
     $rCourses   = route('parent.courses.index');
     $rHomeworks = route('parent.homeworks.index');
@@ -27,9 +28,11 @@
     <style>
         @keyframes floaty { 0%{transform:translate3d(0,0,0) scale(1)} 50%{transform:translate3d(10px,-12px,0) scale(1.03)} 100%{transform:translate3d(0,0,0) scale(1)} }
         @keyframes shimmer { 0%{transform:translateX(-40%)} 100%{transform:translateX(140%)} }
+        @keyframes pulseGlow { 0%,100%{ opacity:.35 } 50%{ opacity:.65 } }
         .blob-anim{animation:floaty 10s ease-in-out infinite}
         .blob-anim2{animation:floaty 13s ease-in-out infinite}
         .blob-anim3{animation:floaty 16s ease-in-out infinite}
+        .glowPulse { animation: pulseGlow 5.5s ease-in-out infinite; }
         .shimmer::after{
             content:""; position:absolute; inset:-2px;
             background:linear-gradient(115deg, transparent 0%, rgba(255,255,255,.55) 45%, transparent 60%);
@@ -46,9 +49,12 @@
 
     {{-- Background --}}
     <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div class="blob-anim absolute -top-32 -left-40 h-[36rem] w-[36rem] rounded-full bg-gradient-to-br from-indigo-200/55 via-fuchsia-200/30 to-white/10 blur-3xl"></div>
-        <div class="blob-anim2 absolute top-10 -right-48 h-[38rem] w-[38rem] rounded-full bg-gradient-to-br from-emerald-200/50 via-cyan-200/25 to-white/10 blur-3xl"></div>
-        <div class="blob-anim3 absolute -bottom-40 left-1/4 h-[40rem] w-[40rem] rounded-full bg-gradient-to-br from-slate-200/40 via-white/10 to-white/0 blur-3xl"></div>
+        <div class="blob-anim absolute -top-32 -left-40 h-[36rem] w-[36rem] rounded-full bg-gradient-to-br from-indigo-200/60 via-fuchsia-200/30 to-white/10 blur-3xl"></div>
+        <div class="blob-anim2 absolute top-10 -right-48 h-[38rem] w-[38rem] rounded-full bg-gradient-to-br from-emerald-200/55 via-cyan-200/25 to-white/10 blur-3xl"></div>
+        <div class="blob-anim3 absolute -bottom-40 left-1/4 h-[40rem] w-[40rem] rounded-full bg-gradient-to-br from-slate-200/45 via-white/10 to-white/0 blur-3xl"></div>
+
+        <div class="absolute inset-0 opacity-[0.06]"
+             style="background-image: linear-gradient(to right, rgba(15,23,42,.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,.25) 1px, transparent 1px); background-size: 44px 44px;"></div>
     </div>
 
     {{-- Mobile overlay --}}
@@ -79,7 +85,7 @@
                                     <div class="h-10 w-10 rounded-2xl bg-slate-900 text-white grid place-items-center shadow-sm shadow-black/10">
                                         <span class="text-sm font-semibold">P</span>
                                     </div>
-                                    <div class="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"></div>
+                                    <div class="glowPulse absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"></div>
                                 </div>
                                 <div class="leading-tight">
                                     <div class="text-sm font-semibold text-slate-900">{{ $title }}</div>
@@ -98,6 +104,14 @@
                                class="relative overflow-hidden rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-white transition shadow-sm">
                                 Devoirs
                             </a>
+
+                            {{-- ✅ Messagerie (only if route exists, no crash) --}}
+                            @if(\Illuminate\Support\Facades\Route::has('parent.messages.index'))
+                                <a href="{{ route('parent.messages.index') }}"
+                                   class="relative overflow-hidden rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-white transition shadow-sm">
+                                    Messagerie
+                                </a>
+                            @endif
                         </div>
 
                         {{-- Account --}}
@@ -202,13 +216,27 @@
                                     </span>
                                     <span class="opacity-70">→</span>
                                 </a>
+
+                                {{-- ✅ Messagerie link only if route exists --}}
+                                @if(\Illuminate\Support\Facades\Route::has('parent.messages.index'))
+                                    <a href="{{ route('parent.messages.index') }}"
+                                       class="{{ $item }} {{ request()->routeIs('parent.messages*') ? $active : $idle }}">
+                                        <span class="flex items-center gap-2">
+                                            <svg class="h-5 w-5 opacity-90" viewBox="0 0 24 24" fill="none">
+                                                <path d="M4 6h16v10H7l-3 3V6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                            Messagerie
+                                        </span>
+                                        <span class="opacity-70">→</span>
+                                    </a>
+                                @endif
                             </div>
 
                             <div class="mt-5 rounded-[22px] border border-black/5 bg-white/60 p-4">
                                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Astuce</div>
                                 <div class="mt-1 text-sm font-semibold text-slate-900">Téléchargements sécurisés</div>
                                 <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-                                    Vous verrez فقط les cours/devoirs ديال الأقسام المرتبطين بولادك.
+                                    Vous voyez uniquement les cours/devoirs liés aux classes de vos enfants.
                                 </p>
                             </div>
 
@@ -245,7 +273,6 @@
             closeBtn?.addEventListener('click', close);
             overlay?.addEventListener('click', close);
 
-            // Close on ESC
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') close();
             });

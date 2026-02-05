@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('SchoolApp', 'SchoolApp'),
+    'name' => env('YCK-AGENCY', 'YCK-AGENCY'),
 
     /*
     |--------------------------------------------------------------------------

@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\BelongsToSchool;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Grade extends Model
 {
@@ -26,28 +27,28 @@ class Grade extends Model
         'max_score' => 'integer',
     ];
 
-    public function student()
+    public function student(): BelongsTo
     {
-        return $this->belongsTo(Student::class);
+        return $this->belongsTo(\App\Models\Student::class, 'student_id');
     }
 
-    public function classroom()
+    public function classroom(): BelongsTo
     {
-        return $this->belongsTo(Classroom::class);
+        return $this->belongsTo(\App\Models\Classroom::class, 'classroom_id');
     }
 
-    public function teacher()
+    public function teacher(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'teacher_id');
+        return $this->belongsTo(\App\Models\User::class, 'teacher_id');
     }
 
-    public function subject()
+    public function subject(): BelongsTo
     {
-        return $this->belongsTo(Subject::class);
+        return $this->belongsTo(\App\Models\Subject::class, 'subject_id');
     }
 
-    public function assessment()
+    public function assessment(): BelongsTo
     {
-        return $this->belongsTo(Assessment::class);
+        return $this->belongsTo(\App\Models\Assessment::class, 'assessment_id');
     }
 }
