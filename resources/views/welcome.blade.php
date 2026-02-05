@@ -6,7 +6,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <title>{{ config('app.name', 'MY-EDU) }}</title>
+    <title>{{ config('app.name', 'My-Edu) }}</title>
 
     <style>
         /* Smooth scroll */
@@ -66,11 +66,11 @@
                 {{-- Brand --}}
                 <a href="#" class="flex items-center gap-3">
                     <div class="h-10 w-10 rounded-2xl bg-slate-900 text-white grid place-items-center shadow-sm shadow-black/10">
-                        <span class="text-sm font-semibold">YCK</span>
+                        <span class="text-sm font-semibold">My-Edu</span>
                     </div>
                     <div class="leading-tight">
                         <div class="text-sm font-semibold text-slate-900">
-                            {{ config('app.name', 'YCK-AGENCY') }}
+                            {{ config('app.name', 'My-Edu') }}
                         </div>
                         <div class="text-xs text-slate-500">
                             Plateforme de gestion d’école
