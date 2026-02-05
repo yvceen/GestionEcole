@@ -6,7 +6,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <title>{{ config('app.name', 'My-Edu')}}</title>
+    <title>My Edu</title>
 
 
 
@@ -267,7 +267,6 @@
                 ['name' => 'Notes & matières', 'desc' => 'Évaluations, notes, bulletins et relevés.', 'icon' => '📘'],
                 ['name' => 'Horaires', 'desc' => 'Emplois du temps simplifiés pour classes/enseignants.', 'icon' => '🗓️'],
                 ['name' => 'Présence', 'desc' => 'Suivi quotidien, absences, rapports et alertes.', 'icon' => '✅'],
-                ['name' => 'Internat', 'desc' => 'Gestion des internes, activités et règles.', 'icon' => '🛏️'],
                 ['name' => 'Transport', 'desc' => 'Circuits, élèves, points d’arrêt et suivi.', 'icon' => '🚌'],
                 ['name' => 'Finance', 'desc' => 'Paiements, reçus, plans, impayés et exports.', 'icon' => '💰'],
                 ['name' => 'Documents', 'desc' => 'Stockage & partage sécurisé (cours, fichiers, pièces).', 'icon' => '📄'],
@@ -314,43 +313,6 @@
             </p>
         </div>
 
-        <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-4">
-            @php
-                $screens = [
-                    ['role' => 'Admin', 'img' => 'images/admin.png', 'hint' => 'Structure, utilisateurs, finance'],
-                    ['role' => 'Enseignant', 'img' => 'images/teacher.png', 'hint' => 'Cours, devoirs, notes, présence'],
-                    ['role' => 'Parent', 'img' => 'images/parent.png', 'hint' => 'Suivi enfant, documents, paiements'],
-                ];
-            @endphp
-
-            @foreach($screens as $s)
-                <div class="reveal overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_28px_70px_-55px_rgba(0,0,0,.55)] hover:-translate-y-1 transition">
-                    <div class="p-5">
-                        <div class="flex items-center justify-between">
-                            <div class="text-sm font-semibold text-slate-900">{{ $s['role'] }}</div>
-                            <span class="text-xs text-slate-500">{{ $s['hint'] }}</span>
-                        </div>
-                    </div>
-
-                    {{-- Screenshot --}}
-                    <div class="relative">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
-                        <img
-                            src="{{ asset($s['img']) }}"
-                            onerror="this.src='https://dummyimage.com/1200x800/e2e8f0/0f172a&text=Ajoute+ta+capture+ici';"
-                            alt="Interface {{ $s['role'] }}"
-                            class="w-full object-cover aspect-[16/10]">
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        <div class="mt-8 flex justify-center reveal">
-            <a href="{{ route('login') }}"
-               class="rounded-2xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-black transition shadow-sm">
-                Tester la plateforme
-            </a>
-        </div>
     </div>
 </section>
 
