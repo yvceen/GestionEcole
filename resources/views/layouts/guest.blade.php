@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? config('app.name', 'SchoolApp') }}</title>
+    <title>{{ $title ?? config('app.name', 'My-Edu') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -26,10 +26,10 @@
         <div class="mb-6 flex items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center gap-3">
                 <div class="h-10 w-10 rounded-2xl bg-black text-white grid place-items-center shadow-sm">
-                    <span class="text-sm font-semibold">AR</span>
+                    <span class="text-sm font-semibold">My-Edu</span>
                 </div>
                 <div class="leading-tight">
-                    <div class="text-sm font-semibold">{{ config('app.name', 'SchoolApp') }}</div>
+                    <div class="text-sm font-semibold">{{ config('app.name', 'My-Edu') }}</div>
                     <div class="text-xs text-slate-500">Connexion sécurisée</div>
                 </div>
             </a>
