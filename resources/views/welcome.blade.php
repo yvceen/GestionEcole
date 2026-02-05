@@ -68,11 +68,11 @@
                 {{-- Brand --}}
                 <a href="#" class="flex items-center gap-3">
                     <div class="h-10 w-10 rounded-2xl bg-slate-900 text-white grid place-items-center shadow-sm shadow-black/10">
-                        <span class="text-sm font-semibold">My-Edu</span>
+                        <span class="text-sm font-semibold">EDU</span>
                     </div>
                     <div class="leading-tight">
                         <div class="text-sm font-semibold text-slate-900">
-                            {{ config('app.name', 'ED') }}
+                            EDU
                         </div>
                         <div class="text-xs text-slate-500">
                             Plateforme de gestion d’école
@@ -335,10 +335,7 @@
                         Contactez-nous pour une démonstration
                     </h3>
 
-                    <p class="mt-4 max-w-md text-sm text-white/80 leading-6">
-                        Vous avez des questions ? Besoin d’une démo personnalisée ou d’un accompagnement pour votre établissement ?
-                        Envoyez un message et je vous répondrai rapidement.
-                    </p>
+                 
 
                     <div class="mt-6 space-y-3 text-sm">
                         <div class="flex items-center justify-between gap-3">
@@ -347,7 +344,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-white/60">Téléphone</span>
-                            <span class="font-semibold">0703977652</span>
+                            <span class="font-semibold">0641612016</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-white/60">Disponibilité</span>
@@ -356,12 +353,7 @@
                     </div>
 
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <span class="inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">
-                            Installation VPS
-                        </span>
-                        <span class="inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">
-                            Multi-établissements
-                        </span>
+                        
                         <span class="inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">
                             Support
                         </span>
@@ -401,9 +393,7 @@
                             Envoyer le message
                         </button>
 
-                        <p class="text-xs text-white/50">
-                            (Cette version est une maquette. Si tu veux, on la connecte à un controller + mail / WhatsApp.)
-                        </p>
+                        
                     </form>
                 </div>
 
