@@ -6,7 +6,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <title>{{ config('app.name', 'YCK-AGENCY') }}</title>
+    <title>{{ config('app.name', 'MY-EDU) }}</title>
 
     <style>
         /* Smooth scroll */
