@@ -2,7 +2,7 @@
 
 @php
     // يمكنك تبدّل الحروف حسب اسم المنصة
-    $letters = config('app.name') ? strtoupper(substr(config('app.name'), 0, 2)) : 'SA';
+    $letters = config('app.name') ? strtoupper(substr(config('app.name'), 0, 2)) : 'ed';
 @endphp
 
 <div {{ $attributes->merge(['class' => 'inline-flex items-center gap-3']) }}>
@@ -15,7 +15,7 @@
     {{-- Optional text (hidden on small if you want) --}}
     <div class="leading-tight">
         <div class="text-sm font-semibold text-slate-900">
-            {{ config('app.name', 'SchoolApp') }}
+            {{ config('app.name', 'My Edu') }}
         </div>
         <div class="text-xs text-slate-500">
             Plateforme scolaire

@@ -72,7 +72,7 @@
                     </div>
                     <div class="leading-tight">
                         <div class="text-sm font-semibold text-slate-900">
-                            {{ config('app.name', 'My-Edu') }}
+                            {{ config('app.name', 'ED') }}
                         </div>
                         <div class="text-xs text-slate-500">
                             Plateforme de gestion d’école
