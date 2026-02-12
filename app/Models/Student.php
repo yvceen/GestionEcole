@@ -42,6 +42,12 @@ class Student extends Model
         return $this->hasOne(\App\Models\StudentFeePlan::class);
     }
 
+    public function transportAssignment(): HasOne
+    {
+        return $this->hasOne(\App\Models\TransportAssignment::class)
+            ->where('is_active', true);
+    }
+
     public function parentFee(): HasOne
     {
         return $this->hasOne(\App\Models\ParentStudentFee::class, 'student_id');

@@ -2,8 +2,8 @@
     <div class="rounded-[28px] border border-black/5 bg-white/70 backdrop-blur-2xl p-6 shadow-[0_22px_60px_-40px_rgba(0,0,0,.45)]">
         <div class="flex items-center justify-between gap-3">
             <div>
-                <h1 class="text-xl font-semibold text-slate-900">✉️ Nouveau message</h1>
-                <p class="text-sm text-slate-600 mt-1">إلى بغيت ترسل للآباء → كيمشي “En attente” حتى يوافق admin.</p>
+                <h1 class="text-xl font-semibold text-slate-900">Nouveau message</h1>
+                <p class="text-sm text-slate-600 mt-1">Les messages aux parents passent par validation admin.</p>
             </div>
             <a href="{{ route('teacher.messages.index') }}"
                class="rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-sm font-semibold hover:bg-white">
@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-                    ✅ هاد الرسالة للآباء = <b>Pending</b> حتى يوافق Admin.
+                    ✅ Message aux parents = <b>Pending</b> jusqu’à validation.
                 </div>
             </div>
         </form>

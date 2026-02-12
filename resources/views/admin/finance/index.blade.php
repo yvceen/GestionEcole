@@ -204,7 +204,7 @@
                     </span>
 
                     <input id="searchBox" name="q" value="{{ $q }}"
-                           placeholder="Tapez un parent ou un élève…"
+                           placeholder="Search by name, email, or phone..."
                            autocomplete="off"
                            class="w-full rounded-2xl border border-slate-200/70 bg-white/80 pl-10 pr-4 py-2.5 text-sm focus:ring-4 focus:ring-black/10">
 
@@ -342,7 +342,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td class="p-8 text-slate-500" colspan="7">Aucun paiement trouvé pour ce filtre.</td>
+                                <td class="p-8 text-slate-500" colspan="7">No results found.</td>
                             </tr>
                         @endforelse
                     @else
@@ -384,7 +384,7 @@
             if(!box) return;
 
             if(!items.length){
-                box.innerHTML = `<div class="p-3 text-sm text-slate-500">Aucune suggestion</div>`;
+                box.innerHTML = `<div class="p-3 text-sm text-slate-500">No results found.</div>`;
                 showBox();
                 return;
             }

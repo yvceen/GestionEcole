@@ -46,6 +46,7 @@
                 <option value="director" @selected(old('role', $user->role) === 'director')>Directeur</option>
                 <option value="teacher" @selected(old('role', $user->role) === 'teacher')>Enseignant</option>
                 <option value="parent" @selected(old('role', $user->role) === 'parent')>Parent</option>
+                <option value="chauffeur" @selected(old('role', $user->role) === 'chauffeur')>Chauffeur</option>
             </select>
             <p class="mt-1 text-xs text-slate-500">Le directeur est limité aux fonctionnalités pédagogiques.</p>
         </div>

@@ -22,16 +22,24 @@ class TeachersController extends Controller
         $teachers = User::query()
             ->where('school_id', $schoolId)
             ->where('role', 'teacher')
-            ->when($q !== '', fn ($qq) => $qq->where('name', 'like', "%{$q}%"))
+            ->when($q !== '', function ($qq) use ($q) {
+                $qq->where(function ($w) use ($q) {
+                    $w->where('name', 'like', "%{$q}%")
+                      ->orWhere('email', 'like', "%{$q}%")
+                      ->orWhere('phone', 'like', "%{$q}%");
+                });
+            })
             ->with(['teacherClassrooms.level'])
             ->orderBy('name')
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         // ✅ FIX: stats safe (ila teacher_id ma kaynch f courses/homeworks)
         $coursesHasTeacherId   = Schema::hasColumn('courses', 'teacher_id');
         $homeworksHasTeacherId = Schema::hasColumn('homeworks', 'teacher_id');
 
-        $teachers = $teachers->map(function ($t) use ($schoolId, $coursesHasTeacherId, $homeworksHasTeacherId) {
+        $teachers->setCollection(
+            $teachers->getCollection()->map(function ($t) use ($schoolId, $coursesHasTeacherId, $homeworksHasTeacherId) {
 
             // defaults (باش ما يطيحش view)
             $t->courses_count = 0;
@@ -75,7 +83,8 @@ class TeachersController extends Controller
                 ->first();
 
             return $t;
-        });
+        })
+        );
 
         $classrooms = Classroom::query()
             ->where('school_id', $schoolId)

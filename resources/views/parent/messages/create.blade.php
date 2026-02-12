@@ -2,8 +2,8 @@
     <div class="rounded-[28px] border border-black/5 bg-white/70 backdrop-blur-2xl p-6 shadow-[0_22px_60px_-40px_rgba(0,0,0,.45)]">
         <div class="flex items-center justify-between gap-3">
             <div>
-                <h1 class="text-xl font-semibold text-slate-900">✉️ Nouveau message</h1>
-                <p class="text-sm text-slate-600 mt-1">Parent يقدر يبعث ل Admin / Teacher.</p>
+                <h1 class="text-xl font-semibold text-slate-900">Nouveau message</h1>
+                <p class="text-sm text-slate-600 mt-1">Envoyer un message à un admin ou un enseignant.</p>
             </div>
             <a href="{{ route('parent.messages.index') }}"
                class="rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-sm font-semibold hover:bg-white">
@@ -44,7 +44,7 @@
 
             <div class="rounded-[24px] border border-black/5 bg-white/70 p-5">
                 <div class="text-sm font-semibold text-slate-900">Destinataire</div>
-                <div class="text-xs text-slate-500 mt-1">اختار Admin / Teacher.</div>
+                <div class="text-xs text-slate-500 mt-1">Choisir Admin / Teacher.</div>
 
                 <select name="recipient_id"
                         class="mt-4 w-full rounded-2xl border border-black/10 bg-white px-3 py-2 text-sm">
@@ -58,9 +58,9 @@
                 @error('recipient_id') <div class="mt-2 text-xs text-red-600">{{ $message }}</div> @enderror
 
                 <div class="mt-5 rounded-2xl border border-black/5 bg-white/60 p-4 text-xs text-slate-600">
-                    ✅ هاد الرسالة كتتبعت مباشرة (Approved).
+                    ✅ Message envoyé مباشرة (Approved).
                 </div>
             </div>
         </form>
     </div>
-</x-parent-layout>y
+</x-parent-layout>

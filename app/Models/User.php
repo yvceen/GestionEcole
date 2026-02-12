@@ -20,6 +20,7 @@ class User extends Authenticatable
     public const ROLE_DIRECTOR    = 'director';
     public const ROLE_TEACHER     = 'teacher';
     public const ROLE_PARENT      = 'parent';
+    public const ROLE_CHAUFFEUR   = 'chauffeur';
 
     protected $fillable = [
         'school_id',

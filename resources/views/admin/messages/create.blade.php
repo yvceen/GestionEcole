@@ -25,7 +25,6 @@
         <form method="POST" action="{{ route('admin.messages.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             @csrf
 
-            {{-- Left / Compose --}}
             <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5">
                 <label class="block text-sm font-semibold text-slate-800">Sujet</label>
                 <input name="subject" value="{{ old('subject') }}"
@@ -49,14 +48,9 @@
                 </div>
             </div>
 
-            {{-- Right / Recipients --}}
             <div class="rounded-2xl border border-slate-200 bg-white p-5">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <div class="text-sm font-semibold text-slate-900">Destinataires</div>
-                        <div class="text-xs text-slate-500">Choisissez une option.</div>
-                    </div>
-                </div>
+                <div class="text-sm font-semibold text-slate-900">Destinataires</div>
+                <div class="text-xs text-slate-500">Choisissez une option.</div>
 
                 <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <div class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Option 1</div>

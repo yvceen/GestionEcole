@@ -6,13 +6,18 @@
         </div>
 
         <form method="GET" class="flex gap-2">
-            <input name="q" value="{{ $q }}" placeholder="Search parent…"
+            <input name="q" value="{{ $q }}" placeholder="Search by name, email, or phone..."
                    class="rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-sm"/>
             <button class="rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">Search</button>
         </form>
     </div>
 
     <div class="mt-6 space-y-4">
+        @if($parents->count() === 0)
+            <div class="rounded-2xl border border-black/5 bg-white/70 p-6 text-center text-slate-500">
+                No results found.
+            </div>
+        @endif
         @foreach($parents as $p)
             @php $kids = $childrenByParent[$p->id] ?? collect(); @endphp
 

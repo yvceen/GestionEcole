@@ -15,7 +15,7 @@
                        name="q"
                        value="{{ $q ?? '' }}"
                        autocomplete="off"
-                       placeholder="Rechercher un élève ou un parent…"
+                       placeholder="Search by name, email, or phone..."
                        class="w-full rounded-2xl border border-black/10 bg-white/80 px-4 py-2.5 pr-10 text-sm shadow-sm
                               focus:outline-none focus:ring-4 focus:ring-black/10" />
 
@@ -86,9 +86,45 @@
                         <td class="p-4">{{ $s->id }}</td>
 
                         <td class="p-4">
-                            <div class="font-semibold text-slate-900">{{ $s->full_name }}</div>
+                            <div class="flex items-center gap-2">
+                                <div class="font-semibold text-slate-900">{{ $s->full_name }}</div>
+                                @if($s->transportAssignment)
+                                    @php
+                                        $ta = $s->transportAssignment;
+                                        $driverName = $ta->vehicle?->driver?->name;
+                                        $routeName = $ta->route?->route_name;
+                                        $pickup = $ta->pickup_point;
+                                        $period = $ta->period;
+                                        $tooltip = trim(collect([
+                                            $routeName ? ('Route: '.$routeName) : null,
+                                            $driverName ? ('Chauffeur: '.$driverName) : null,
+                                            $pickup ? ('Pickup: '.$pickup) : null,
+                                            $period ? ('Période: '.$period) : null,
+                                        ])->filter()->implode(' • '));
+                                    @endphp
+                                    <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700"
+                                          title="{{ $tooltip }}">
+                                        🚌
+                                    </span>
+                                @endif
+                                @if($s->feePlan?->insurance_paid)
+                                    <span class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700"
+                                          title="Assurance annuelle payée">
+                                        🛡️
+                                    </span>
+                                @endif
+                            </div>
                             @if($s->birth_date)
                                 <div class="text-xs text-slate-500">{{ \Carbon\Carbon::parse($s->birth_date)->format('d/m/Y') }}</div>
+                            @endif
+
+                            @if($s->transportAssignment)
+                                <div class="text-xs text-slate-500">
+                                    {{ $s->transportAssignment->route?->route_name ?? 'Route —' }}
+                                    @if($s->transportAssignment->vehicle?->driver)
+                                        • {{ $s->transportAssignment->vehicle->driver->name }}
+                                    @endif
+                                </div>
                             @endif
                         </td>
 
@@ -120,7 +156,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="p-10 text-center text-slate-500">Aucun résultat.</td></tr>
+                    <tr><td colspan="5" class="p-10 text-center text-slate-500">No results found.</td></tr>
                 @endforelse
                 </tbody>
             </table>

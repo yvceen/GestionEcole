@@ -156,21 +156,6 @@
                                     </a>
                                 @endforeach
 
-                                {{-- ✅ Messagerie link only if route exists (won't break anything) --}}
-                                @if(\Illuminate\Support\Facades\Route::has('teacher.messages.index'))
-                                    <a href="{{ route('teacher.messages.index') }}"
-                                       class="{{ $item }} {{ $is('teacher.messages') ? $active : $idle }}">
-                                        <span class="flex items-center gap-2">
-                                            <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl {{ $is('teacher.messages') ? 'bg-white/10' : 'bg-slate-900/5' }}">
-                                                <svg class="h-4 w-4 {{ $is('teacher.messages') ? 'text-white' : 'text-slate-700' }}" viewBox="0 0 24 24" fill="none">
-                                                    <path d="M4 6h16v10H7l-3 3V6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                </svg>
-                                            </span>
-                                            <span>Messagerie</span>
-                                        </span>
-                                        <span class="opacity-70 group-hover:opacity-100">→</span>
-                                    </a>
-                                @endif
                             </nav>
 
                             <div class="mt-4 rounded-2xl border border-black/5 bg-white/60 p-4 text-xs text-slate-600">

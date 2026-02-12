@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 
 // ======================
@@ -12,9 +13,14 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudentFeePlanController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\ParentFeesController;
 use App\Http\Controllers\Admin\TeacherPedagogyController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
+use App\Http\Controllers\Admin\TransportController;
+use App\Http\Controllers\Admin\VehicleController;
+use App\Http\Controllers\Admin\RouteController;
+use App\Http\Controllers\Admin\TransportAssignmentController;
 
 // ======================
 // Super Admin
@@ -55,6 +61,7 @@ use App\Http\Controllers\Director\StudentFicheController as DirectorStudentFiche
 use App\Http\Controllers\Director\SupportController as DirectorSupportController;
 use App\Http\Controllers\Director\CouncilController as DirectorCouncilController;
 use App\Http\Controllers\Director\ReportsController as DirectorReportsController;
+use App\Http\Controllers\Director\MessageController as DirectorMessageController;
 
 use App\Http\Middleware\DirectorOnly;
 
@@ -62,7 +69,7 @@ use App\Http\Middleware\DirectorOnly;
 // Public
 // ======================
 Route::get('/', function () {
-    return auth()->check()
+    return Auth::check()
         ? redirect()->route('dashboard')
         : view('welcome');
 });
@@ -71,7 +78,7 @@ Route::get('/', function () {
 // After login redirect
 // ======================
 Route::get('/dashboard', function () {
-    $user = auth()->user();
+    $user = Auth::user();
     if (!$user) return redirect('/');
 
     return match ($user->role) {
@@ -143,6 +150,9 @@ Route::prefix('admin')
         Route::get('/parents/{parent}/students', [FinanceController::class, 'parentStudents'])->name('parents.students');
         Route::get('/parents/{parent}/students-with-fees', [FinanceController::class, 'parentStudentsWithFees'])
             ->name('parents.students_with_fees');
+        Route::get('/parents', [ParentFeesController::class, 'index'])->name('parents.index');
+        Route::get('/parents/{parent}/fees', [ParentFeesController::class, 'edit'])->name('parents.fees.edit');
+        Route::put('/parents/{parent}/fees', [ParentFeesController::class, 'update'])->name('parents.fees.update');
 
         // Users
         Route::resource('users', UserController::class)->except(['show']);
@@ -177,8 +187,16 @@ Route::prefix('admin')
                 ->whereNumber('message')->name('reject');
         });
 
-        // Transport (placeholder)
-        Route::get('/transport', fn() => view('admin.transport.index'))->name('transport.index');
+        // ======================
+        // Transport Management
+        // ======================
+        Route::prefix('transport')->as('transport.')->group(function () {
+            // Use controller to provide required variables to the view
+            Route::get('/', [TransportController::class, 'index'])->name('index');
+            Route::resource('vehicles', VehicleController::class);
+            Route::resource('routes', RouteController::class);
+            Route::resource('assignments', TransportAssignmentController::class)->parameters(['assignments' => 'transportAssignment']);
+        });
     });
 
 // =====================================================================
@@ -324,8 +342,10 @@ Route::prefix('director')
         Route::get('/reports/create', [DirectorReportsController::class, 'create'])->name('reports.create');
         Route::post('/reports', [DirectorReportsController::class, 'store'])->name('reports.store');
 
-        // Director messages (placeholder)
+        // Director messages
         Route::prefix('messages')->as('messages.')->group(function () {
-            Route::get('/', fn() => view('director.messages.index'))->name('index');
+            Route::get('/', [DirectorMessageController::class, 'index'])->name('index');
+            Route::get('/{message}', [DirectorMessageController::class, 'show'])
+                ->whereNumber('message')->name('show');
         });
     });

@@ -19,7 +19,17 @@
         return null;
     };
 
-    // Base nav (routes known)
+    // ✅ Messagerie (Admin)
+    $adminMessagesRoute = $firstRoute([
+        'admin.messages.index',
+    ]);
+
+    // ✅ Transport
+    $transportRoute = $firstRoute([
+        'admin.transport.index',
+    ]);
+
+    // Base nav
     $nav = [
         ['label' => 'Tableau de bord', 'route' => 'admin.dashboard',       'active' => $route === 'admin.dashboard'],
         ['label' => 'Structure',       'route' => 'admin.structure.index', 'active' => $is('admin.structure')],
@@ -46,13 +56,7 @@
         ];
     }
 
-    // ✅ Messagerie (Admin) — CLEAN
-    $adminMessagesRoute = $firstRoute([
-        'admin.messages.index',
-        // ⚠️ إذا بغيتي fallback قديم خليه، إلا بغيتي نقيه حيد السطر
-        // 'admin.admin.messages.index',
-    ]);
-
+    // ✅ Messagerie
     if ($adminMessagesRoute) {
         $nav[] = [
             'label'  => 'Messagerie',
@@ -61,12 +65,7 @@
         ];
     }
 
-    // ✅ Transport
-    $transportRoute = $firstRoute([
-        'admin.transport.index',
-        // 'admin.admin.transport.index', // optional fallback
-    ]);
-
+    // ✅ Transport (كيبقى يبان غير إلا route موجودة)
     if ($transportRoute) {
         $nav[] = [
             'label'  => 'Transport scolaire',
@@ -185,6 +184,7 @@
                                 $item   = "group flex items-center justify-between rounded-2xl px-3 py-2.5 text-sm font-semibold transition border";
                                 $active = "bg-slate-900 text-white border-slate-900 shadow-[0_18px_45px_-30px_rgba(0,0,0,.55)]";
                                 $idle   = "bg-white/70 text-slate-900 border-black/5 hover:bg-white hover:shadow-sm";
+                                $disabled = "rounded-2xl border border-dashed border-black/10 bg-white/50 px-3 py-2.5 text-sm font-semibold text-slate-400";
                             @endphp
 
                             <nav class="space-y-2">
@@ -203,8 +203,8 @@
                                             <span class="opacity-70 group-hover:opacity-100">→</span>
                                         </a>
                                     @else
-                                        {{-- Placeholder if route missing --}}
-                                        <div class="rounded-2xl border border-dashed border-black/10 bg-white/50 px-3 py-2.5 text-sm font-semibold text-slate-500">
+                                        {{-- If route missing (no "bientôt") --}}
+                                        <div class="{{ $disabled }}">
                                             <div class="flex items-center justify-between">
                                                 <span class="flex items-center gap-2">
                                                     <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/5">
@@ -214,29 +214,11 @@
                                                     </span>
                                                     {{ $it['label'] }}
                                                 </span>
-                                                <span class="text-xs">bientôt</span>
+                                                <span class="text-xs">—</span>
                                             </div>
                                         </div>
                                     @endif
                                 @endforeach
-
-                                {{-- Transport placeholder if route missing --}}
-                                @if(!$transportRoute)
-                                    <div class="rounded-2xl border border-dashed border-black/10 bg-white/50 px-3 py-2.5 text-sm font-semibold text-slate-500">
-                                        <div class="flex items-center justify-between">
-                                            <span class="flex items-center gap-2">
-                                                <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/5">
-                                                    <svg class="h-4 w-4 text-slate-700" viewBox="0 0 24 24" fill="none">
-                                                        <path d="M3 17h18M6 17v-6a2 2 0 012-2h8a2 2 0 012 2v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                                        <path d="M7 17a2 2 0 104 0M13 17a2 2 0 104 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                                    </svg>
-                                                </span>
-                                                Transport scolaire
-                                            </span>
-                                            <span class="text-xs">bientôt</span>
-                                        </div>
-                                    </div>
-                                @endif
                             </nav>
 
                             <div class="mt-4 rounded-2xl border border-black/5 bg-white/60 p-4 text-xs text-slate-600">

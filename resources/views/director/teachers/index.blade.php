@@ -6,13 +6,18 @@
         </div>
 
         <form method="GET" class="flex gap-2">
-            <input name="q" value="{{ $q }}" placeholder="Search teacher…"
+            <input name="q" value="{{ $q }}" placeholder="Search by name, email, or phone..."
                    class="rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-sm"/>
             <button class="rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">Search</button>
         </form>
     </div>
 
     <div class="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-4">
+        @if($teachers->count() === 0)
+            <div class="rounded-2xl border border-black/5 bg-white/70 p-6 text-center text-slate-500">
+                No results found.
+            </div>
+        @endif
         @foreach($teachers as $t)
             <div class="rounded-[28px] border border-black/5 bg-white/70 p-6 shadow-[0_18px_45px_-35px_rgba(0,0,0,.45)]">
                 <div class="flex items-start justify-between gap-3">
@@ -75,5 +80,9 @@
                 </form>
             </div>
         @endforeach
+    </div>
+
+    <div class="mt-6">
+        {{ $teachers->links() }}
     </div>
 </x-director-layout>

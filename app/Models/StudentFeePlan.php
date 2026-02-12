@@ -14,8 +14,13 @@ class StudentFeePlan extends Model
         'transport_monthly',
         'canteen_monthly',
         'insurance_yearly',
+        'insurance_paid',
         'starts_month',
         'notes',
+    ];
+
+    protected $casts = [
+        'insurance_paid' => 'boolean',
     ];
 
     public function student()

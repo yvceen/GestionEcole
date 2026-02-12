@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Parent;
 
 use App\Http\Controllers\Controller;
 use App\Models\Message;
+use App\Http\Requests\StoreMessageRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -20,7 +22,8 @@ class MessageController extends Controller
     public function index()
     {
         $schoolId = $this->schoolId();
-        $parentId = auth()->id();
+        $parentId = Auth::id();
+        abort_unless($parentId, 401, 'User not authenticated.');
 
         $q = Message::query()
             ->where('school_id', $schoolId)
@@ -82,16 +85,12 @@ class MessageController extends Controller
         return view('parent.messages.create', compact('recipients'));
     }
 
-    public function store(Request $request)
+    public function store(StoreMessageRequest $request)
     {
         $schoolId = $this->schoolId();
-        $parent   = auth()->user();
+        $parent   = Auth::user();
 
-        $data = $request->validate([
-            'recipient_id' => ['required', 'integer', 'min:1'],
-            'subject'      => ['nullable', 'string', 'max:255'],
-            'body'         => ['required', 'string', 'min:2'],
-        ]);
+        $data = $request->validated();
 
         $payload = [
             'school_id'         => $schoolId,
@@ -119,7 +118,7 @@ class MessageController extends Controller
     public function show(Message $message)
     {
         $schoolId = $this->schoolId();
-        $parentId = auth()->id();
+        $parentId = Auth::id();
 
         abort_unless((int)$message->school_id === $schoolId, 404);
         abort_unless($message->status === 'approved', 403);

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Models\Message;
+use App\Http\Requests\StoreMessageRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -20,7 +22,7 @@ class MessageController extends Controller
     public function index()
     {
         $schoolId  = $this->schoolId();
-        $teacherId = auth()->id();
+        $teacherId = Auth::id();
 
         $messages = Message::query()
             ->where('school_id', $schoolId)
@@ -44,7 +46,7 @@ class MessageController extends Controller
     public function create()
     {
         $schoolId  = $this->schoolId();
-        $teacherId = auth()->id();
+        $teacherId = Auth::id();
 
         // ✅ Classrooms assigned to teacher (try common pivot names)
         $classrooms = collect();
@@ -79,18 +81,12 @@ class MessageController extends Controller
         return view('teacher.messages.create', compact('classrooms', 'parents'));
     }
 
-    public function store(Request $request)
+    public function store(StoreMessageRequest $request)
     {
         $schoolId  = $this->schoolId();
-        $teacher   = auth()->user();
+        $teacher   = Auth::user();
 
-        $data = $request->validate([
-            'subject'      => ['nullable', 'string', 'max:255'],
-            'body'         => ['required', 'string', 'min:2'],
-            'classroom_id' => ['nullable', 'integer', 'min:1'],
-            'parent_ids'   => ['nullable', 'array'],
-            'parent_ids.*' => ['integer', 'min:1'],
-        ]);
+        $data = $request->validated();
 
         $classroomId = (int)($data['classroom_id'] ?? 0);
         $parentIds   = collect($data['parent_ids'] ?? [])->filter()->map(fn($v)=>(int)$v)->unique()->values()->all();
@@ -135,7 +131,7 @@ class MessageController extends Controller
     public function show(Message $message)
     {
         $schoolId  = $this->schoolId();
-        $teacherId = auth()->id();
+        $teacherId = Auth::id();
 
         abort_unless((int)$message->school_id === $schoolId, 404);
 

@@ -13,7 +13,12 @@ class SubjectController extends Controller
         $q = trim((string)$request->get('q'));
 
         $subjects = Subject::query()
-            ->when($q !== '', fn($qq) => $qq->where('name', 'like', "%{$q}%"))
+            ->when($q !== '', function ($qq) use ($q) {
+                $qq->where(function ($w) use ($q) {
+                    $w->where('name', 'like', "%{$q}%")
+                      ->orWhere('code', 'like', "%{$q}%");
+                });
+            })
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();

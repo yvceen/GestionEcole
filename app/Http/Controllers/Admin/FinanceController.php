@@ -41,7 +41,11 @@ class FinanceController extends Controller
             ->when($q !== '', function ($qq) use ($q) {
                 $qq->where(function ($w) use ($q) {
                     $w->whereHas('student', fn($s) => $s->where('full_name', 'like', "%{$q}%"))
-                      ->orWhereHas('student.parentUser', fn($p) => $p->where('name', 'like', "%{$q}%"));
+                      ->orWhereHas('student.parentUser', function ($p) use ($q) {
+                          $p->where('name', 'like', "%{$q}%")
+                            ->orWhere('email', 'like', "%{$q}%")
+                            ->orWhere('phone', 'like', "%{$q}%");
+                      });
                 });
             })
             ->orderByDesc('paid_at')
@@ -58,7 +62,11 @@ class FinanceController extends Controller
             ->when($q !== '', function ($qq) use ($q) {
                 $qq->where(function ($w) use ($q) {
                     $w->where('full_name', 'like', "%{$q}%")
-                      ->orWhereHas('parentUser', fn($p) => $p->where('name', 'like', "%{$q}%"));
+                      ->orWhereHas('parentUser', function ($p) use ($q) {
+                          $p->where('name', 'like', "%{$q}%")
+                            ->orWhere('email', 'like', "%{$q}%")
+                            ->orWhere('phone', 'like', "%{$q}%");
+                      });
                 });
             })
             ->get();
@@ -426,7 +434,8 @@ class FinanceController extends Controller
                 $w->where('full_name', 'like', "%{$q}%")
                   ->orWhereHas('parentUser', function ($p) use ($q) {
                       $p->where('name', 'like', "%{$q}%")
-                        ->orWhere('email', 'like', "%{$q}%");
+                        ->orWhere('email', 'like', "%{$q}%")
+                        ->orWhere('phone', 'like', "%{$q}%");
                   });
             })
             ->limit(10)
@@ -467,7 +476,8 @@ class FinanceController extends Controller
         ->where('role','parent')
         ->where(function ($w) use ($q) {
             $w->where('name','like',"%$q%")
-              ->orWhere('email','like',"%$q%");
+              ->orWhere('email','like',"%$q%")
+              ->orWhere('phone','like',"%$q%");
         })
         ->limit(10)
         ->get(['id','name','email']);

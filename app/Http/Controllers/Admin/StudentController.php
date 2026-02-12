@@ -6,8 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Classroom;
+use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\UpdateStudentRequest;
 use Illuminate\Http\Request;
 use App\Models\ParentStudentFee;
+use App\Models\TransportAssignment;
+use App\Models\Route as TransportRoute;
+use App\Models\Vehicle;
 
 class StudentController extends Controller
 {
@@ -25,6 +30,9 @@ class StudentController extends Controller
         $studentsQuery = Student::with([
                 'parentUser:id,name,phone',
                 'classroom.level',
+                'feePlan',
+                'transportAssignment.route',
+                'transportAssignment.vehicle.driver',
             ])
             ->when($classroomId, fn($qq) => $qq->where('classroom_id', $classroomId))
             ->when($q !== '', function ($qq) use ($q) {
@@ -82,24 +90,25 @@ class StudentController extends Controller
 
         $parents = User::where('role', 'parent')->orderBy('name')->get();
 
-        return view('admin.students.create', compact('classrooms', 'parents'));
+        $schoolId = (int) app('current_school_id');
+
+        $routes = TransportRoute::where('school_id', $schoolId)
+            ->where('is_active', true)
+            ->orderBy('route_name')
+            ->get();
+
+        $vehicles = Vehicle::where('school_id', $schoolId)
+            ->where('is_active', true)
+            ->with('driver')
+            ->orderBy('registration_number')
+            ->get();
+
+        return view('admin.students.create', compact('classrooms', 'parents', 'routes', 'vehicles'));
     }
 
-    public function store(Request $request)
+    public function store(StoreStudentRequest $request)
     {
-        $data = $request->validate([
-            'full_name'       => ['required','string','max:255'],
-            'birth_date'      => ['nullable','date'],
-            'gender'          => ['nullable','in:male,female'],
-            'parent_user_id'  => ['nullable','exists:users,id'],
-            'classroom_id'    => ['required','exists:classrooms,id'],
-
-            'tuition_monthly'   => ['required','numeric','min:0'],
-            'canteen_monthly'   => ['nullable','numeric','min:0'],
-            'transport_monthly' => ['nullable','numeric','min:0'],
-            'insurance_yearly'  => ['nullable','numeric','min:0'],
-            'insurance_paid'    => ['nullable','boolean'],
-        ]);
+        $data = $request->validated();
 
         $student = Student::create([
             'full_name'      => $data['full_name'],
@@ -121,12 +130,41 @@ class StudentController extends Controller
             ]
         );
 
+        $schoolId = (int) app('current_school_id');
+        $transportEnabled = (bool)($data['transport_enabled'] ?? false);
+        $routeId = (int)($data['transport_route_id'] ?? 0);
+        $vehicleId = (int)($data['transport_vehicle_id'] ?? 0);
+
+        if ($transportEnabled) {
+            $route = $routeId ? TransportRoute::find($routeId) : null;
+            $vehicle = $vehicleId ? Vehicle::find($vehicleId) : null;
+
+            if (!$route || (int)$route->school_id !== $schoolId) {
+                return back()->withErrors(['transport_route_id' => 'Veuillez choisir une route valide.'])->withInput();
+            }
+            if ($vehicle && (int)$vehicle->school_id !== $schoolId) {
+                return back()->withErrors(['transport_vehicle_id' => 'Véhicule invalide.'])->withInput();
+            }
+
+            TransportAssignment::create([
+                'school_id' => $schoolId,
+                'student_id' => $student->id,
+                'route_id' => $routeId,
+                'vehicle_id' => $vehicleId ?: ($route?->vehicle_id ?? null),
+                'period' => $data['transport_period'] ?? 'both',
+                'pickup_point' => $data['transport_pickup_point'] ?? null,
+                'assigned_date' => now()->toDateString(),
+                'ended_date' => null,
+                'is_active' => true,
+            ]);
+        }
+
         return redirect()->route('admin.students.index')->with('success', 'Élève ajouté.');
     }
 
     public function edit(Student $student)
     {
-        $student->load(['parentUser','classroom.level','feePlan']);
+        $student->load(['parentUser','classroom.level','feePlan', 'transportAssignment.route', 'transportAssignment.vehicle.driver']);
 
         $classrooms = Classroom::with('level')
             ->where('is_active', true)
@@ -136,28 +174,34 @@ class StudentController extends Controller
 
         $parents = User::where('role', 'parent')->orderBy('name')->get();
 
+        $schoolId = (int) app('current_school_id');
+        $routes = TransportRoute::where('school_id', $schoolId)
+            ->where('is_active', true)
+            ->orderBy('route_name')
+            ->get();
+
+        $vehicles = Vehicle::where('school_id', $schoolId)
+            ->where('is_active', true)
+            ->with('driver')
+            ->orderBy('registration_number')
+            ->get();
+
+        $transportAssignment = TransportAssignment::where('school_id', $schoolId)
+            ->where('student_id', $student->id)
+            ->where('is_active', true)
+            ->latest('id')
+            ->first();
+
         $fee = ParentStudentFee::where('parent_user_id', $student->parent_user_id)
             ->where('student_id', $student->id)
             ->first();
 
-        return view('admin.students.edit', compact('student','classrooms','parents','fee'));
+        return view('admin.students.edit', compact('student','classrooms','parents','fee', 'routes', 'vehicles', 'transportAssignment'));
     }
 
-    public function update(Request $request, Student $student)
+    public function update(UpdateStudentRequest $request, Student $student)
     {
-        $data = $request->validate([
-            'full_name' => ['required','string','max:255'],
-            'birth_date' => ['nullable','date'],
-            'gender' => ['nullable','in:male,female'],
-            'parent_user_id' => ['nullable','exists:users,id'],
-            'classroom_id' => ['required','exists:classrooms,id'],
-
-            'tuition_monthly'   => ['required','numeric','min:0'],
-            'canteen_monthly'   => ['nullable','numeric','min:0'],
-            'transport_monthly' => ['nullable','numeric','min:0'],
-            'insurance_yearly'  => ['nullable','numeric','min:0'],
-            'insurance_paid'    => ['nullable','boolean'],
-        ]);
+        $data = $request->validated();
 
         $student->update([
             'full_name' => $data['full_name'],
@@ -178,6 +222,51 @@ class StudentController extends Controller
                 'starts_month'      => 9,
             ]
         );
+
+        $schoolId = (int) app('current_school_id');
+        $transportEnabled = (bool)($data['transport_enabled'] ?? false);
+        $routeId = (int)($data['transport_route_id'] ?? 0);
+        $vehicleId = (int)($data['transport_vehicle_id'] ?? 0);
+
+        $assignment = TransportAssignment::where('school_id', $schoolId)
+            ->where('student_id', $student->id)
+            ->latest('id')
+            ->first();
+
+        if ($transportEnabled) {
+            $route = $routeId ? TransportRoute::find($routeId) : null;
+            $vehicle = $vehicleId ? Vehicle::find($vehicleId) : null;
+
+            if (!$route || (int)$route->school_id !== $schoolId) {
+                return back()->withErrors(['transport_route_id' => 'Veuillez choisir une route valide.'])->withInput();
+            }
+            if ($vehicle && (int)$vehicle->school_id !== $schoolId) {
+                return back()->withErrors(['transport_vehicle_id' => 'Véhicule invalide.'])->withInput();
+            }
+
+            $payload = [
+                'school_id' => $schoolId,
+                'student_id' => $student->id,
+                'route_id' => $routeId,
+                'vehicle_id' => $vehicleId ?: ($route?->vehicle_id ?? null),
+                'period' => $data['transport_period'] ?? 'both',
+                'pickup_point' => $data['transport_pickup_point'] ?? null,
+                'assigned_date' => $assignment?->assigned_date ?? now()->toDateString(),
+                'ended_date' => null,
+                'is_active' => true,
+            ];
+
+            if ($assignment) {
+                $assignment->update($payload);
+            } else {
+                TransportAssignment::create($payload);
+            }
+        } elseif ($assignment && $assignment->is_active) {
+            $assignment->update([
+                'is_active' => false,
+                'ended_date' => now()->toDateString(),
+            ]);
+        }
 
         return redirect()->route('admin.students.index')->with('success', 'Élève modifié.');
     }

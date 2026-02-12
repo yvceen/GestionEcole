@@ -2,7 +2,7 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Créer un utilisateur</h1>
-            <p class="mt-1 text-sm text-slate-500">Ajouter un compte (Admin • Directeur • Enseignant • Parent).</p>
+            <p class="mt-1 text-sm text-slate-500">Ajouter un compte (Admin • Directeur • Enseignant • Parent • Chauffeur).</p>
         </div>
         <a href="{{ route('admin.users.index') }}" class="text-sm font-semibold text-slate-700 hover:underline">← Retour</a>
     </div>
@@ -47,6 +47,7 @@
                 <option value="director" @selected(old('role')==='director')>Directeur</option>
                 <option value="teacher" @selected(old('role')==='teacher')>Enseignant</option>
                 <option value="parent" @selected(old('role','parent')==='parent')>Parent</option>
+                <option value="chauffeur" @selected(old('role')==='chauffeur')>Chauffeur</option>
             </select>
             <p class="mt-1 text-xs text-slate-500">Le directeur a uniquement accès aux modules pédagogiques.</p>
         </div>

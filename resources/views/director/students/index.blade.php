@@ -22,7 +22,7 @@
                 @endforeach
             </select>
 
-            <input name="q" value="{{ $q }}" placeholder="Search student name…"
+            <input name="q" value="{{ $q }}" placeholder="Search by name, email, or phone..."
                    class="rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-sm"/>
 
             <button class="rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">
@@ -43,7 +43,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-black/5">
-                    @foreach($students as $s)
+                    @forelse($students as $s)
                         <tr>
                             <td class="px-4 py-3 font-semibold text-slate-900">{{ $s->full_name }}</td>
                             <td class="px-4 py-3">{{ $s->classroom?->name ?? '—' }}</td>
@@ -55,7 +55,11 @@
                                 </a>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-4 py-6 text-center text-slate-500">No results found.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

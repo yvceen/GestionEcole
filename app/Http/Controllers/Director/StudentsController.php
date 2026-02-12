@@ -29,9 +29,18 @@ class StudentsController extends Controller
             ->orderBy('name')->get(['id','name','level_id']);
 
         $students = Student::where('school_id',$schoolId)
-            ->with(['classroom.level'])
+            ->with(['classroom.level', 'parentUser:id,name,email,phone'])
             ->when($classroomId, fn($qq)=>$qq->where('classroom_id',$classroomId))
-            ->when($q !== '', fn($qq)=>$qq->where('full_name','like',"%$q%"))
+            ->when($q !== '', function ($qq) use ($q) {
+                $qq->where(function ($w) use ($q) {
+                    $w->where('full_name','like',"%{$q}%")
+                      ->orWhereHas('parentUser', function ($p) use ($q) {
+                          $p->where('name','like',"%{$q}%")
+                            ->orWhere('email','like',"%{$q}%")
+                            ->orWhere('phone','like',"%{$q}%");
+                      });
+                });
+            })
             ->orderBy('full_name')
             ->paginate(20)
             ->withQueryString();

@@ -207,10 +207,79 @@
                 </div>
 
                 <div class="mt-4 flex items-center gap-2">
+                    <input type="hidden" name="insurance_paid" value="0">
                     <input id="insurance_paid" type="checkbox" name="insurance_paid" value="1"
                            class="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
                            {{ old('insurance_paid') ? 'checked' : '' }}>
                     <label for="insurance_paid" class="text-sm font-semibold">Assurance déjà payée</label>
+                </div>
+            </div>
+
+            {{-- Transport --}}
+            <div class="rounded-[28px] border border-black/10 bg-white/80 p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-900">Transport scolaire</h2>
+                        <p class="mt-1 text-xs text-slate-500">Activer + assigner</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex items-center gap-2">
+                    <input type="hidden" name="transport_enabled" value="0">
+                    <input id="transport_enabled" type="checkbox" name="transport_enabled" value="1"
+                           class="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                           {{ old('transport_enabled') ? 'checked' : '' }}>
+                    <label for="transport_enabled" class="text-sm font-semibold">Transport ON</label>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Route</label>
+                        <select name="transport_route_id"
+                                class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm
+                                       focus:outline-none focus:ring-4 focus:ring-black/10">
+                            <option value="">— Choisir —</option>
+                            @foreach(($routes ?? collect()) as $r)
+                                <option value="{{ $r->id }}" @selected((string)old('transport_route_id') === (string)$r->id)>
+                                    {{ $r->route_name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Chauffeur / Bus</label>
+                        <select name="transport_vehicle_id"
+                                class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm
+                                       focus:outline-none focus:ring-4 focus:ring-black/10">
+                            <option value="">— Auto depuis route —</option>
+                            @foreach(($vehicles ?? collect()) as $v)
+                                <option value="{{ $v->id }}" @selected((string)old('transport_vehicle_id') === (string)$v->id)>
+                                    {{ $v->registration_number ?? $v->plate_number ?? ('Véhicule #'.$v->id) }}
+                                    @if($v->driver) — {{ $v->driver->name }} @endif
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Période</label>
+                        <select name="transport_period"
+                                class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm
+                                       focus:outline-none focus:ring-4 focus:ring-black/10">
+                            <option value="both" @selected(old('transport_period', 'both') === 'both')>Matin & Soir</option>
+                            <option value="morning" @selected(old('transport_period') === 'morning')>Matin</option>
+                            <option value="evening" @selected(old('transport_period') === 'evening')>Soir</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Point de ramassage</label>
+                        <input name="transport_pickup_point" type="text"
+                               value="{{ old('transport_pickup_point') }}"
+                               class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm
+                                      focus:outline-none focus:ring-4 focus:ring-black/10">
+                    </div>
                 </div>
             </div>
 

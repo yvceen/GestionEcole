@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Message;
+use App\Http\Requests\StoreMessageRequest;
+use App\Http\Requests\ApproveMessageRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -20,7 +22,7 @@ class MessageController extends Controller
     public function index(Request $request)
     {
         $schoolId = $this->schoolId();
-        $adminId  = auth()->id();
+        $adminId  = auth()->guard('web')->user()->id ?? 0;
 
         $folder = $request->get('folder', 'inbox'); // inbox | sent
         $qText  = trim((string) $request->get('q', ''));
@@ -98,24 +100,12 @@ class MessageController extends Controller
         return view('admin.messages.create', compact('classrooms', 'parents', 'teachers'));
     }
 
-    public function store(Request $request)
+    public function store(StoreMessageRequest $request)
     {
         $schoolId = $this->schoolId();
-        $admin    = auth()->user();
+        $admin    = auth()->guard('web')->user();
 
-        $data = $request->validate([
-            'subject'       => ['nullable', 'string', 'max:255'],
-            'body'          => ['required', 'string', 'min:2'],
-
-            'classroom_id'  => ['nullable', 'integer', 'min:1'],
-
-            // multi recipients
-            'parent_ids'    => ['nullable', 'array'],
-            'parent_ids.*'  => ['integer', 'min:1'],
-
-            'teacher_ids'   => ['nullable', 'array'],
-            'teacher_ids.*' => ['integer', 'min:1'],
-        ]);
+        $data = $request->validated();
 
         $classroomId = (int)($data['classroom_id'] ?? 0);
 
@@ -185,7 +175,7 @@ class MessageController extends Controller
             return back()->with('success', 'Ce message est déjà traité.');
         }
 
-        $admin = auth()->user();
+        $admin = auth()->guard('web')->user();
 
         $message->update([
             'status'           => 'approved',
@@ -199,7 +189,7 @@ class MessageController extends Controller
         return redirect()->route('admin.messages.pending')->with('success', 'Message approuvé ✅');
     }
 
-    public function reject(Request $request, Message $message)
+    public function reject(ApproveMessageRequest $request, Message $message)
     {
         $schoolId = $this->schoolId();
         abort_unless((int)$message->school_id === $schoolId, 404);
@@ -208,11 +198,9 @@ class MessageController extends Controller
             return back()->with('success', 'Ce message est déjà traité.');
         }
 
-        $data = $request->validate([
-            'reason' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
-        $admin = auth()->user();
+        $admin = auth()->guard('web')->user();
 
         $message->update([
             'status'           => 'rejected',

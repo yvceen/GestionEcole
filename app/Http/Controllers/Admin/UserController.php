@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
@@ -21,8 +22,7 @@ class UserController extends Controller
 
     private function allowedRoles(): array
     {
-        // ✅ زدت director هنا
-        return ['admin', 'director', 'teacher', 'parent'];
+        return ['admin', 'director', 'teacher', 'parent', 'chauffeur'];
     }
 
     public function index(Request $request)
@@ -152,7 +152,7 @@ class UserController extends Controller
         $schoolId = $this->schoolIdOrFail();
         abort_if((int)$user->school_id !== (int)$schoolId, 404);
 
-        if (auth()->id() === $user->id) {
+        if (Auth::id() === $user->id) {
             return back()->with('success', 'Impossible de supprimer votre propre compte.');
         }
 

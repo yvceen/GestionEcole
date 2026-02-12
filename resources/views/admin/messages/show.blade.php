@@ -1,5 +1,5 @@
 <x-admin-layout title="Message">
-    <div class="max-w-4xl mx-auto">
+    <div class="max-w-5xl mx-auto">
         @if(session('success'))
             <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                 {{ session('success') }}
@@ -34,30 +34,43 @@
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6">
-            <div class="text-2xl font-semibold text-slate-900">
-                {{ $message->subject ?: '(Sans sujet)' }}
-            </div>
+            <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                    <div class="text-2xl font-semibold text-slate-900 truncate">
+                        {{ $message->subject ?: '(Sans sujet)' }}
+                    </div>
+                    <div class="mt-2 text-sm text-slate-600">
+                        De :
+                        <span class="font-semibold text-slate-900">
+                            {{ $message->sender?->name ?? ('Utilisateur #'.$message->sender_id) }}
+                        </span>
+                        <span class="text-slate-400">•</span>
+                        {{ $message->created_at?->format('d/m/Y H:i') }}
+                    </div>
+                </div>
 
-            <div class="mt-2 text-sm text-slate-600">
-                De :
-                <span class="font-semibold text-slate-900">
-                    {{ $message->sender?->name ?? ('Utilisateur #'.$message->sender_id) }}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
+                    {{ match($message->status) {
+                        'pending' => 'bg-amber-100 text-amber-700',
+                        'approved' => 'bg-emerald-100 text-emerald-700',
+                        'rejected' => 'bg-rose-100 text-rose-700',
+                        default => 'bg-slate-100 text-slate-700'
+                    } }}">
+                    {{ strtoupper($message->status) }}
                 </span>
-                <span class="text-slate-400">•</span>
-                {{ $message->created_at?->format('d/m/Y H:i') }}
-                <span class="text-slate-400">•</span>
-                Statut :
-                <span class="font-semibold">{{ $message->status }}</span>
             </div>
 
             @if($message->status === 'rejected')
                 <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                    Motif : {{ $message->rejection_reason }}
+                    <div class="font-semibold">Motif du refus</div>
+                    <div class="mt-1">{{ $message->rejection_reason ?? 'Non spécifié' }}</div>
                 </div>
             @endif
 
-            <div class="mt-6 whitespace-pre-wrap text-slate-800 leading-7">
-                {{ $message->body }}
+            <div class="mt-6 flex justify-start">
+                <div class="max-w-[90%] rounded-2xl bg-slate-100 text-slate-900 px-4 py-3 text-sm leading-6">
+                    {!! nl2br(htmlspecialchars($message->body)) !!}
+                </div>
             </div>
         </div>
     </div>

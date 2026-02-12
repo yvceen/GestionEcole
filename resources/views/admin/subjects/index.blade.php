@@ -7,7 +7,7 @@
 
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <form method="GET" class="relative w-full sm:w-80">
-                <input name="q" value="{{ $q ?? '' }}" placeholder="Rechercher une matière…"
+                <input name="q" value="{{ $q ?? '' }}" placeholder="Search by name or code..."
                        class="w-full rounded-2xl border border-black/10 bg-white/80 px-4 py-2.5 pr-10 text-sm shadow-sm
                               focus:outline-none focus:ring-4 focus:ring-black/10"/>
                 <button class="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl px-2 py-1 text-slate-500 hover:bg-slate-100">🔎</button>
@@ -70,7 +70,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="p-10 text-center text-slate-500">Aucune matière.</td></tr>
+                    <tr><td colspan="3" class="p-10 text-center text-slate-500">No results found.</td></tr>
                 @endforelse
                 </tbody>
             </table>

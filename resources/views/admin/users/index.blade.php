@@ -16,7 +16,7 @@
                        name="q"
                        value="{{ $q ?? '' }}"
                        autocomplete="off"
-                       placeholder="Rechercher (nom, e-mail, téléphone)…"
+                       placeholder="Search by name, email, or phone..."
                        class="w-full rounded-2xl border border-black/10 bg-white/80 px-4 py-2.5 pr-10 text-sm shadow-sm
                               focus:outline-none focus:ring-4 focus:ring-black/10" />
 
@@ -46,6 +46,7 @@
                     'director' => 'Directeurs',
                     'teacher' => 'Enseignants',
                     'parent' => 'Parents',
+                    'chauffeur' => 'Chauffeurs',
                 ];
             @endphp
 
@@ -92,6 +93,7 @@
                                 'teacher' => 'Enseignant',
                                 'parent' => 'Parent',
                                 'director' => 'Directeur',
+                                'chauffeur' => 'Chauffeur',
                                 default => 'Admin',
                             };
                         @endphp
@@ -128,7 +130,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="p-10 text-center text-slate-500">Aucun résultat.</td></tr>
+                        <tr><td colspan="5" class="p-10 text-center text-slate-500">No results found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -18,7 +18,13 @@ class ParentsController extends Controller
 
         $parents = User::where('school_id',$schoolId)
             ->where('role','parent')
-            ->when($q !== '', fn($qq)=>$qq->where('name','like',"%$q%"))
+            ->when($q !== '', function ($qq) use ($q) {
+                $qq->where(function ($w) use ($q) {
+                    $w->where('name','like',"%{$q}%")
+                      ->orWhere('email','like',"%{$q}%")
+                      ->orWhere('phone','like',"%{$q}%");
+                });
+            })
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();

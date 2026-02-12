@@ -18,7 +18,8 @@ class ParentFeesController extends Controller
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($qq) use ($q) {
                     $qq->where('name', 'like', "%{$q}%")
-                       ->orWhere('email', 'like', "%{$q}%");
+                       ->orWhere('email', 'like', "%{$q}%")
+                       ->orWhere('phone', 'like', "%{$q}%");
                 });
             })
             ->orderBy('name')
