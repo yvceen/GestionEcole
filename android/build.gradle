@@ -1,7 +1,7 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
-    
+
     repositories {
         google()
         mavenCentral()
@@ -26,4 +26,35 @@ allprojects {
 
 task clean(type: Delete) {
     delete rootProject.buildDir
+}
+
+subprojects { sub ->
+    def configureAndroid = {
+        sub.android {
+            compileOptions {
+                sourceCompatibility JavaVersion.VERSION_17
+                targetCompatibility JavaVersion.VERSION_17
+            }
+            java {
+                toolchain {
+                    languageVersion.set(org.gradle.jvm.toolchain.JavaLanguageVersion.of(17))
+                }
+            }
+        }
+    }
+
+    sub.plugins.withId('com.android.application') { configureAndroid() }
+    sub.plugins.withId('com.android.library') { configureAndroid() }
+
+    sub.plugins.withId('org.jetbrains.kotlin.android') {
+        sub.android.kotlinOptions {
+            jvmTarget = "17"
+        }
+    }
+
+    sub.tasks.matching { it.name.startsWith("compile") && it.name.endsWith("Kotlin") }.configureEach {
+        kotlinOptions {
+            jvmTarget = "17"
+        }
+    }
 }

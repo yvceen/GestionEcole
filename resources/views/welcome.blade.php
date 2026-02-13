@@ -139,11 +139,17 @@
                        class="rounded-2xl border border-slate-200 bg-white/70 px-6 py-3 text-sm font-semibold text-slate-800 hover:bg-white transition">
                         Découvrir les modules
                     </a>
-                    <a href="/download/myedu.apk"
-                       class="inline-flex items-center gap-2 rounded-2xl border border-emerald-500 bg-emerald-500/10 px-6 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-500/20 transition">
-                        <span aria-hidden="true">📱</span>
-                        Télécharger l’application
+                </div>
+                <div class="mt-6">
+                    <a href="{{ asset('download/myedu.apk') }}" download
+                       class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl
+                              bg-indigo-600 text-white font-semibold shadow-md
+                              hover:bg-indigo-700 active:scale-[0.99] transition">
+                        📲 Télécharger l'application
                     </a>
+                    <p class="mt-2 text-sm text-gray-500">
+                        Android (.apk) — Version récente
+                    </p>
                 </div>
 
                 <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl">
