@@ -33,6 +33,25 @@
         // fallback (doesn't break)
         // (we won't render a link if route missing, to avoid error)
     }
+
+    $teacherAnnouncements = [
+        [
+            'title' => 'Maintenance messagerie',
+            'text' => 'La messagerie sera mise à jour ce samedi à 20h. Planifiez vos envois avant 19h30 et vérifiez les accusés de lecture ensuite.',
+            'timestamp' => 'Aujourd’hui 08h30',
+            'tag' => 'Technique',
+            'recipients' => ['Enseignants', 'Direction'],
+            'notify' => true,
+        ],
+        [
+            'title' => 'Réunion pédagogie',
+            'text' => 'Une réunion sur les évaluations trimestrielles est prévue jeudi 20 février en salle polyvalente A.',
+            'timestamp' => 'Demain 09h00',
+            'tag' => 'Pédagogie',
+            'recipients' => ['Enseignants'],
+            'notify' => false,
+        ],
+    ];
 @endphp
 
 <!doctype html>
@@ -54,30 +73,18 @@
         .glowPulse { animation: pulseGlow 5.5s ease-in-out infinite; }
         html{scroll-behavior:smooth}
     </style>
-</head>
+    </head>
 
-<body class="bg-[#F6F7FB] text-slate-900">
-    {{-- bg --}}
-    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div class="blob-anim absolute -top-40 -left-44 h-[40rem] w-[40rem] rounded-full bg-gradient-to-br from-indigo-200/60 via-fuchsia-200/25 to-white/10 blur-3xl"></div>
-        <div class="blob-anim2 absolute top-0 -right-56 h-[42rem] w-[42rem] rounded-full bg-gradient-to-br from-emerald-200/55 via-cyan-200/25 to-white/10 blur-3xl"></div>
-        <div class="blob-anim3 absolute -bottom-52 left-1/4 h-[44rem] w-[44rem] rounded-full bg-gradient-to-br from-slate-200/45 via-white/10 to-white/0 blur-3xl"></div>
-
-        {{-- subtle grid --}}
-        <div class="absolute inset-0 opacity-[0.06]"
-             style="background-image: linear-gradient(to right, rgba(15,23,42,.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,.25) 1px, transparent 1px); background-size: 44px 44px;"></div>
-    </div>
-
-    <div class="min-h-screen">
+    <body class="app-shell-body text-slate-900">
+        <x-theme-shell>
+            <div class="min-h-screen">
         {{-- Topbar --}}
         <header class="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl">
             <div class="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
                 <div class="flex h-16 items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="relative">
-                            <div class="h-10 w-10 rounded-2xl bg-slate-900 text-white grid place-items-center shadow-sm shadow-black/10">
-                                <span class="text-sm font-semibold">T</span>
-                            </div>
+                            <x-school-logo :size="48" class="shadow-lg" />
                             <div class="glowPulse absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"></div>
                         </div>
 
@@ -99,7 +106,7 @@
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button class="rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black transition shadow-sm">
+                            <button class="app-button-soft rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black transition shadow-sm">
                                 Déconnexion
                             </button>
                         </form>
@@ -112,8 +119,8 @@
         <div class="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
             <div class="grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-6 py-8">
                 {{-- Sidebar --}}
-                <aside class="lg:sticky lg:top-24 h-fit">
-                    <div class="relative overflow-hidden rounded-[28px] border border-black/5 bg-white/70 backdrop-blur-2xl p-4 shadow-[0_22px_60px_-40px_rgba(0,0,0,.50)]">
+                <aside class="lg:sticky lg:top-24 h-fit app-animate-fade">
+                    <div class="glass-panel relative overflow-hidden p-4">
                         {{-- mini blobs inside --}}
                         <div class="pointer-events-none absolute inset-0">
                             <div class="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-indigo-500/10 blur-3xl"></div>
@@ -166,17 +173,27 @@
                 </aside>
 
                 {{-- Main --}}
-                <main class="min-w-0">
+                <main class="min-w-0 app-animate-fade">
                     @if(session('success'))
                         <div class="mb-5 rounded-3xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 shadow-sm">
                             {{ session('success') }}
                         </div>
                     @endif
 
+                    <div class="mb-6">
+                        <x-announcements-panel
+                            title="Actualités enseignants"
+                            lead="Les annonces prioritaires de l’administration"
+                            badge="Enseignants"
+                            accent="from-indigo-500 to-cyan-500"
+                            :announcements="$teacherAnnouncements"
+                        />
+                    </div>
+
                     {{ $slot }}
                 </main>
             </div>
         </div>
-    </div>
-</body>
+        </x-theme-shell>
+    </body>
 </html>

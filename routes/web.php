@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ProfileController;
 
 // ======================
@@ -21,6 +22,11 @@ use App\Http\Controllers\Admin\TransportController;
 use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\TransportAssignmentController;
+use App\Http\Controllers\Admin\NewsController as AdminNewsController;
+use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
+use App\Http\Controllers\Admin\SchoolLifeController as AdminSchoolLifeController;
+use App\Http\Controllers\Admin\CourseController as AdminCourseController;
+use App\Http\Controllers\Admin\HomeworkController as AdminHomeworkController;
 
 // ======================
 // Super Admin
@@ -35,6 +41,9 @@ use App\Http\Controllers\Parent\DashboardController as ParentDashboardController
 use App\Http\Controllers\Parent\CoursesController as ParentCoursesController;
 use App\Http\Controllers\Parent\HomeworkController as ParentHomeworksController;
 use App\Http\Controllers\Parent\MessageController as ParentMessageController;
+use App\Http\Controllers\Parent\AppointmentController as ParentAppointmentController;
+use App\Http\Controllers\Parent\ChildrenController as ParentChildrenController;
+
 
 // ======================
 // Teacher
@@ -46,6 +55,13 @@ use App\Http\Controllers\Teacher\AssessmentsController as TeacherAssessmentsCont
 use App\Http\Controllers\Teacher\GradesController as TeacherGradesController;
 use App\Http\Controllers\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Teacher\MessageController as TeacherMessageController;
+
+// ======================
+// Student
+// ======================
+use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\CoursesController as StudentCoursesController;
+use App\Http\Controllers\Student\HomeworksController as StudentHomeworksController;
 
 // ======================
 // Director
@@ -74,6 +90,8 @@ Route::get('/', function () {
         : view('welcome');
 });
 
+Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
+
 // ======================
 // After login redirect
 // ======================
@@ -87,6 +105,7 @@ Route::get('/dashboard', function () {
         'director'    => redirect()->route('director.dashboard'),
         'teacher'     => redirect()->route('teacher.dashboard'),
         'parent'      => redirect()->route('parent.dashboard'),
+        'student'     => redirect()->route('student.dashboard'),
         default       => redirect('/'),
     };
 })->middleware('auth')->name('dashboard');
@@ -162,10 +181,24 @@ Route::prefix('admin')
         // Subjects
         Route::resource('subjects', SubjectController::class)->except(['show']);
 
+        // Courses / Homeworks
+        Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
+        Route::get('/courses/create', [AdminCourseController::class, 'create'])->name('courses.create');
+        Route::post('/courses', [AdminCourseController::class, 'store'])->name('courses.store');
+        Route::get('/homeworks', [AdminHomeworkController::class, 'index'])->name('homeworks.index');
+        Route::get('/homeworks/create', [AdminHomeworkController::class, 'create'])->name('homeworks.create');
+        Route::post('/homeworks', [AdminHomeworkController::class, 'store'])->name('homeworks.store');
+
+        // News / Appointments / School Life
+        Route::resource('news', AdminNewsController::class)->except(['show']);
+        Route::resource('appointments', AdminAppointmentController::class)->except(['show']);
+        Route::resource('school-life', AdminSchoolLifeController::class)->except(['show']);
+
         // Teachers pedagogy
         Route::get('/teachers/pedagogy', [TeacherPedagogyController::class, 'index'])->name('teachers.pedagogy');
         Route::put('/teachers/{teacher}/pedagogy', [TeacherPedagogyController::class, 'update'])->name('teachers.pedagogy.update');
-        Route::post('/teachers/{teacher}/pedagogy', [TeacherPedagogyController::class, 'update']); // compat
+        Route::post('/teachers/{teacher}/pedagogy', [TeacherPedagogyController::class, 'update'])
+            ->name('teachers.pedagogy.update_post'); // compat
 
         // ======================
         // Messages (Admin)
@@ -286,10 +319,14 @@ Route::prefix('parent')
 
         Route::get('/courses', [ParentCoursesController::class, 'index'])->name('courses.index');
         Route::get('/homeworks', [ParentHomeworksController::class, 'index'])->name('homeworks.index');
+        Route::get('/children', [ParentChildrenController::class, 'index'])->name('children.index');
+        Route::get('/children/{student}/courses', [ParentCoursesController::class, 'childCourses'])->name('children.courses');
+        Route::get('/children/{student}/homeworks', [ParentHomeworksController::class, 'childHomeworks'])->name('children.homeworks');
 
         Route::get('/courses/attachments/{attachment}', [ParentCoursesController::class, 'download'])->name('courses.attachments.download');
-        Route::get('/homeworks/attachments/{attachment}', [ParentCoursesController::class, 'download'])->name('homeworks.attachments.download');
-
+        Route::get('/homeworks/attachments/{attachment}', [ParentHomeworksController::class, 'download'])->name('homeworks.attachments.download');
+        Route::get('/appointments/create', [ParentAppointmentController::class, 'create'])->name('appointments.create');
+        Route::post('/appointments', [ParentAppointmentController::class, 'store'])->name('appointments.store');
         // ======================
         // Messages (Parent)
         // ======================
@@ -301,6 +338,18 @@ Route::prefix('parent')
             Route::get('/{message}', [ParentMessageController::class, 'show'])
                 ->whereNumber('message')->name('show');
         });
+    });
+
+// =====================================================================
+// STUDENT
+// =====================================================================
+Route::prefix('student')
+    ->middleware(['auth', 'student'])
+    ->as('student.')
+    ->group(function () {
+        Route::get('/', [StudentDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/courses', [StudentCoursesController::class, 'index'])->name('courses.index');
+        Route::get('/homeworks', [StudentHomeworksController::class, 'index'])->name('homeworks.index');
     });
 
 // =====================================================================

@@ -2,36 +2,53 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        // 1) add column only if not exists
+        if (!Schema::hasTable('parent_student_fees') || !Schema::hasTable('students')) {
+            return;
+        }
+
         if (!Schema::hasColumn('parent_student_fees', 'school_id')) {
             Schema::table('parent_student_fees', function (Blueprint $table) {
                 $table->unsignedBigInteger('school_id')->nullable()->after('id');
             });
         }
 
-        // 2) backfill: from students.school_id (best source)
-        DB::statement("
-            UPDATE parent_student_fees pf
-            JOIN students s ON s.id = pf.student_id
-            SET pf.school_id = s.school_id
-            WHERE pf.school_id IS NULL
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("\n                UPDATE parent_student_fees pf\n                JOIN students s ON s.id = pf.student_id\n                SET pf.school_id = s.school_id\n                WHERE pf.school_id IS NULL\n            ");
+        } else {
+            DB::table('parent_student_fees')
+                ->select(['id', 'student_id'])
+                ->whereNull('school_id')
+                ->orderBy('id')
+                ->chunkById(500, function ($rows): void {
+                    foreach ($rows as $row) {
+                        $schoolId = DB::table('students')
+                            ->where('id', $row->student_id)
+                            ->value('school_id');
 
-        // 3) make NOT NULL (بدون change())
-        DB::statement("ALTER TABLE parent_student_fees MODIFY school_id BIGINT UNSIGNED NOT NULL");
+                        if ($schoolId) {
+                            DB::table('parent_student_fees')
+                                ->where('id', $row->id)
+                                ->update(['school_id' => $schoolId]);
+                        }
+                    }
+                });
+        }
 
-        // 4) add index if not exists
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE parent_student_fees MODIFY school_id BIGINT UNSIGNED NOT NULL');
+        }
+
         try {
-            DB::statement("CREATE INDEX parent_student_fees_school_id_index ON parent_student_fees (school_id)");
+            DB::statement('CREATE INDEX parent_student_fees_school_id_index ON parent_student_fees (school_id)');
         } catch (\Throwable $e) {
-            // index already exists => ignore
+            // Index already exists.
         }
     }
 
@@ -39,9 +56,9 @@ return new class extends Migration
     {
         if (Schema::hasColumn('parent_student_fees', 'school_id')) {
             try {
-                DB::statement("DROP INDEX parent_student_fees_school_id_index ON parent_student_fees");
+                DB::statement('DROP INDEX parent_student_fees_school_id_index ON parent_student_fees');
             } catch (\Throwable $e) {
-                // ignore
+                // Ignore if index does not exist.
             }
 
             Schema::table('parent_student_fees', function (Blueprint $table) {

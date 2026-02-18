@@ -11,6 +11,7 @@ use App\Models\ParentStudentFee;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class FinanceController extends Controller
 {
@@ -455,12 +456,171 @@ class FinanceController extends Controller
 
     public function unpaid()
     {
-        return response()->json([]);
+        try {
+            $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
+            if (!$schoolId) {
+                return response()->json([
+                    'unpaid_month' => [],
+                    'unpaid_insurance' => [],
+                ]);
+            }
+
+            if (
+                !Schema::hasTable('students')
+                || !Schema::hasTable('student_fee_plans')
+                || !Schema::hasTable('payments')
+            ) {
+                return response()->json([
+                    'unpaid_month' => [],
+                    'unpaid_insurance' => [],
+                ]);
+            }
+
+            $monthInput = (string) request('month', now()->format('Y-m'));
+            $month = preg_match('/^\d{4}-\d{2}$/', $monthInput)
+                ? $monthInput
+                : now()->format('Y-m');
+            $periodMonth = Carbon::createFromFormat('Y-m', $month)->startOfMonth()->toDateString();
+
+            $unpaidMonth = DB::table('students as s')
+                ->join('student_fee_plans as sfp', 'sfp.student_id', '=', 's.id')
+                ->leftJoin('users as p', 'p.id', '=', 's.parent_user_id')
+                ->leftJoin('classrooms as c', 'c.id', '=', 's.classroom_id')
+                ->leftJoin('payments as pay', function ($join) use ($periodMonth, $schoolId) {
+                    $join->on('pay.student_id', '=', 's.id')
+                        ->where('pay.school_id', '=', $schoolId)
+                        ->whereDate('pay.period_month', '=', $periodMonth);
+                })
+                ->where('s.school_id', $schoolId)
+                ->whereNull('pay.id')
+                ->selectRaw('
+                    s.id as student_id,
+                    s.full_name as student,
+                    COALESCE(p.name, "-") as parent,
+                    COALESCE(c.name, "-") as classroom,
+                    (COALESCE(sfp.tuition_monthly,0)+COALESCE(sfp.canteen_monthly,0)+COALESCE(sfp.transport_monthly,0)) as amount
+                ')
+                ->orderBy('s.full_name')
+                ->limit(200)
+                ->get()
+                ->map(fn ($row) => [
+                    'student_id' => (int) $row->student_id,
+                    'student' => $row->student,
+                    'parent' => $row->parent,
+                    'classroom' => $row->classroom,
+                    'amount' => (float) $row->amount,
+                ])
+                ->values();
+
+            $unpaidInsurance = DB::table('students as s')
+                ->join('student_fee_plans as sfp', 'sfp.student_id', '=', 's.id')
+                ->leftJoin('users as p', 'p.id', '=', 's.parent_user_id')
+                ->leftJoin('classrooms as c', 'c.id', '=', 's.classroom_id')
+                ->where('s.school_id', $schoolId)
+                ->whereRaw('COALESCE(sfp.insurance_yearly,0) > 0')
+                ->where(function ($q) {
+                    $q->whereNull('sfp.insurance_paid')
+                        ->orWhere('sfp.insurance_paid', 0);
+                })
+                ->selectRaw('
+                    s.id as student_id,
+                    s.full_name as student,
+                    COALESCE(p.name, "-") as parent,
+                    COALESCE(c.name, "-") as classroom,
+                    COALESCE(sfp.insurance_yearly,0) as amount
+                ')
+                ->orderBy('s.full_name')
+                ->limit(200)
+                ->get()
+                ->map(fn ($row) => [
+                    'student_id' => (int) $row->student_id,
+                    'student' => $row->student,
+                    'parent' => $row->parent,
+                    'classroom' => $row->classroom,
+                    'amount' => (float) $row->amount,
+                ])
+                ->values();
+
+            return response()->json([
+                'unpaid_month' => $unpaidMonth,
+                'unpaid_insurance' => $unpaidInsurance,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'unpaid_month' => [],
+                'unpaid_insurance' => [],
+            ]);
+        }
     }
 
     public function printStatement(Request $request)
     {
-        abort(404);
+        try {
+            $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
+            if (!$schoolId || !Schema::hasTable('payments')) {
+                return view('admin.finance.print-statement', [
+                    'title' => 'Not implemented yet',
+                    'month' => $request->get('month', now()->format('Y-m')),
+                    'payments' => collect(),
+                    'total' => 0,
+                    'message' => 'Not implemented yet',
+                ]);
+            }
+
+            $monthInput = (string) $request->get('month', now()->format('Y-m'));
+            $month = preg_match('/^\d{4}-\d{2}$/', $monthInput)
+                ? $monthInput
+                : now()->format('Y-m');
+            $monthStart = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+            $monthEnd = Carbon::createFromFormat('Y-m', $month)->endOfMonth();
+
+            $type = (string) $request->get('type', '');
+            $id = (int) $request->get('id', 0);
+
+            $paymentsQuery = Payment::query()
+                ->where('school_id', $schoolId)
+                ->whereBetween('paid_at', [$monthStart, $monthEnd])
+                ->with(['student.parentUser', 'receipt'])
+                ->orderByDesc('paid_at');
+
+            $title = 'Not implemented yet';
+
+            if ($type === 'student' && $id > 0) {
+                $paymentsQuery->where('student_id', $id);
+                $student = Student::query()->where('school_id', $schoolId)->find($id);
+                $title = $student ? ('Releve eleve: ' . $student->full_name) : 'Releve eleve';
+            } elseif ($type === 'parent' && $id > 0) {
+                $paymentsQuery->whereHas('student', function ($q) use ($id) {
+                    $q->where('parent_user_id', $id);
+                });
+                $parent = User::query()
+                    ->where('school_id', $schoolId)
+                    ->where('role', 'parent')
+                    ->find($id);
+                $title = $parent ? ('Releve parent: ' . $parent->name) : 'Releve parent';
+            }
+
+            $payments = $paymentsQuery->get();
+            $total = (float) $payments->sum('amount');
+
+            return view('admin.finance.print-statement', [
+                'title' => $title,
+                'month' => $month,
+                'type' => $type,
+                'id' => $id,
+                'payments' => $payments,
+                'total' => $total,
+                'message' => 'Not implemented yet',
+            ]);
+        } catch (\Throwable $e) {
+            return view('admin.finance.print-statement', [
+                'title' => 'Not implemented yet',
+                'month' => $request->get('month', now()->format('Y-m')),
+                'payments' => collect(),
+                'total' => 0,
+                'message' => 'Not implemented yet',
+            ]);
+        }
     }
 
     public function searchParents(Request $request)

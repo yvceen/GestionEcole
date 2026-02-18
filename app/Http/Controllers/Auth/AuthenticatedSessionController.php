@@ -29,13 +29,14 @@ class AuthenticatedSessionController extends Controller
 
         $user = Auth::user();
 
-        // ✅ Redirect حسب role
         return match ($user->role) {
-            'super_admin' => redirect()->route('super.dashboard'),
-            'admin'       => redirect()->route('admin.dashboard'),
-            'parent'      => redirect()->route('parent.dashboard'),
-            'teacher'     => redirect()->route('teacher.dashboard'),
-            default       => redirect('/'),
+            'super_admin' => redirect('/super/dashboard'),
+            'admin'       => redirect('/admin'),
+            'director'    => redirect('/director'),
+            'teacher'     => redirect('/teacher'),
+            'parent'      => redirect('/parent'),
+            'student'     => redirect('/student'),
+            default       => redirect('/dashboard'),
         };
     }
 

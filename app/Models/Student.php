@@ -19,6 +19,7 @@ class Student extends Model
         'birth_date',
         'gender',
         'parent_user_id',
+        'user_id',
         'classroom_id',
     ];
 
@@ -30,6 +31,11 @@ class Student extends Model
     public function parentUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'parent_user_id');
+    }
+
+    public function studentUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function classroom(): BelongsTo

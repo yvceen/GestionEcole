@@ -7,6 +7,7 @@ use App\Models\School;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SchoolController extends Controller
@@ -36,6 +37,7 @@ class SchoolController extends Controller
             'school_name'   => ['required', 'string', 'max:255'],
             'slug'          => ['nullable', 'string', 'max:255', 'unique:schools,slug'],
             'is_active'     => ['nullable'],
+            'logo'          => ['nullable', 'image', 'max:2048'],
 
             // Admin user
             'admin_name'    => ['required', 'string', 'max:255'],
@@ -61,6 +63,11 @@ class SchoolController extends Controller
                 'slug'      => $slug,
                 'is_active' => (bool) $request->is_active,
             ]);
+
+            if ($request->hasFile('logo')) {
+                $path = $request->file('logo')->store("schools/{$school->id}", 'public');
+                $school->update(['logo_path' => $path]);
+            }
 
             // create admin of that school
             User::create([
@@ -94,6 +101,7 @@ class SchoolController extends Controller
             'name'      => ['required', 'string', 'max:255'],
             'slug'      => ['nullable', 'string', 'max:255', 'unique:schools,slug,' . $school->id],
             'is_active' => ['nullable'],
+            'logo'      => ['nullable', 'image', 'max:2048'],
 
             // admin update (optional)
             'admin_name'  => ['nullable', 'string', 'max:255'],
@@ -108,6 +116,14 @@ class SchoolController extends Controller
                 'slug'      => $request->slug ? Str::slug($request->slug) : $school->slug,
                 'is_active' => (bool) $request->is_active,
             ]);
+
+            if ($request->hasFile('logo')) {
+                if ($school->logo_path) {
+                    Storage::disk('public')->delete($school->logo_path);
+                }
+                $path = $request->file('logo')->store("schools/{$school->id}", 'public');
+                $school->update(['logo_path' => $path]);
+            }
 
             // تحديث admin ديال المدرسة (إلا كان)
             $admin = User::query()

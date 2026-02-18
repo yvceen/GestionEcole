@@ -1,6 +1,6 @@
 {{-- resources/views/teacher/courses/create.blade.php --}}
-<x-app-layout>
-    {{-- إلى بغيت sidebar هنا حتى هو، بدّل بـ x-teacher-layout كما فـ index --}}
+<x-teacher-layout title="Ajouter un cours">
+    <x-slot name="header">Ajouter un cours</x-slot>
 
     <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -135,4 +135,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-teacher-layout>

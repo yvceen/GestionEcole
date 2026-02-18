@@ -22,7 +22,7 @@ class UserController extends Controller
 
     private function allowedRoles(): array
     {
-        return ['admin', 'director', 'teacher', 'parent', 'chauffeur'];
+        return ['admin', 'director', 'teacher', 'parent', 'student', 'chauffeur'];
     }
 
     public function index(Request $request)

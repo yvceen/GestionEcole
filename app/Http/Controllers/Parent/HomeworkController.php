@@ -11,11 +11,31 @@ use Illuminate\Support\Facades\Storage;
 
 class HomeworkController extends Controller
 {
+    private function schoolIdOrFail(): int
+    {
+        $schoolId = app()->bound('current_school_id') ? (int) app('current_school_id') : 0;
+        if (!$schoolId) {
+            abort(403, 'School context missing.');
+        }
+
+        return $schoolId;
+    }
+
+    private function resolveOwnedStudent(Student $student): Student
+    {
+        $schoolId = $this->schoolIdOrFail();
+        $parentId = auth()->id();
+
+        abort_unless((int) $student->school_id === $schoolId, 404);
+        abort_unless((int) $student->parent_user_id === (int) $parentId, 403);
+
+        return $student;
+    }
+
     public function index(Request $request)
     {
         $user     = auth()->user();
-        $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
-        if (!$schoolId) abort(403, 'School context missing.');
+        $schoolId = $this->schoolIdOrFail();
 
         $children = Student::query()
             ->where('school_id', $schoolId)
@@ -57,6 +77,14 @@ class HomeworkController extends Controller
             'childId'   => $childId,
             'q'         => $q,
         ]);
+    }
+
+    public function childHomeworks(Request $request, Student $student)
+    {
+        $student = $this->resolveOwnedStudent($student);
+        $request->merge(['child_id' => $student->id]);
+
+        return $this->index($request);
     }
 
     public function download(HomeworkAttachment $attachment)

@@ -13,23 +13,24 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
-        // ✅ Register middleware aliases هنا
+        // âœ… Register middleware aliases Ù‡Ù†Ø§
         $middleware->alias([
             'director' => \App\Http\Middleware\DirectorOnly::class,
             'super_admin' => \App\Http\Middleware\SuperAdmin::class,
-            'parent'      => \App\Http\Middleware\ParentOnly::class,   // ✅ زيد هادي
+            'parent'      => \App\Http\Middleware\ParentOnly::class,   // âœ… Ø²ÙŠØ¯ Ù‡Ø§Ø¯ÙŠ
             'admin' => \App\Http\Middleware\AdminOnly::class,
             'teacher' => \App\Http\Middleware\TeacherOnly::class,
+            'student' => \App\Http\Middleware\StudentOnly::class,
         ]);
 
-        // ✅ Web middleware stack
+        // âœ… Web middleware stack
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\SetCurrentSchool::class,
             
         ]);
 
-        // (اختياري) API stack إلا كان عندك routes/api.php
+        // (Ø§Ø®ØªÙŠØ§Ø±ÙŠ) API stack Ø¥Ù„Ø§ ÙƒØ§Ù† Ø¹Ù†Ø¯Ùƒ routes/api.php
         // $middleware->api(append: [
         //     \App\Http\Middleware\SetCurrentSchool::class,
         // ]);

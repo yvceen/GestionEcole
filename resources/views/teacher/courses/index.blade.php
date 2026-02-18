@@ -1,10 +1,6 @@
 {{-- resources/views/teacher/courses/index.blade.php --}}
-<x-app-layout>
-    {{-- إذا عندك layout ديال teacher بالـ sidebar، بدل السطر لفوق بـ:
-         <x-teacher-layout title="Mes cours">
-            <x-slot name="header">Mes cours</x-slot>
-         و فالأخير سدّها </x-teacher-layout>
-    --}}
+<x-teacher-layout title="Mes cours">
+    <x-slot name="header">Mes cours</x-slot>
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         {{-- Header --}}
@@ -244,4 +240,4 @@
             {{ $courses->withQueryString()->links() }}
         </div>
     </div>
-</x-app-layout>
+</x-teacher-layout>

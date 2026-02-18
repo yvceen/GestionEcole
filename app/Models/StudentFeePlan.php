@@ -9,6 +9,7 @@ class StudentFeePlan extends Model
 {
     use BelongsToSchool;
     protected $fillable = [
+        'school_id',
         'student_id',
         'tuition_monthly',
         'transport_monthly',

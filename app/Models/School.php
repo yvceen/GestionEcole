@@ -15,6 +15,7 @@ class School extends Model
     protected $fillable = [
         'name',
         'slug',
+        'logo_path',
         'is_active',
     ];
 

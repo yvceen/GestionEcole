@@ -148,6 +148,41 @@
 
                     <input type="hidden" name="parent_user_id" id="parentId" value="{{ old('parent_user_id') }}">
 
+                    <div class="mt-3">
+                        <label class="block text-sm font-semibold mb-1">Ou choisir dans la liste</label>
+                        <select name="existing_parent_user_id"
+                                class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-black/10">
+                            <option value="">-- Parent existant --</option>
+                            @foreach($parents as $parent)
+                                <option value="{{ $parent->id }}" @selected((string)old('existing_parent_user_id') === (string)$parent->id)>
+                                    {{ $parent->name }} - {{ $parent->email }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="mt-4 rounded-2xl border border-black/10 bg-slate-50 p-3">
+                        <div class="flex items-center gap-2">
+                            <input type="hidden" name="create_parent_account" value="0">
+                            <input id="create_parent_account" type="checkbox" name="create_parent_account" value="1"
+                                   class="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                                   {{ old('create_parent_account') ? 'checked' : '' }}>
+                            <label for="create_parent_account" class="text-sm font-semibold">Creer un nouveau parent</label>
+                        </div>
+
+                        <div class="mt-3 grid grid-cols-1 gap-3">
+                            <input name="parent_name" value="{{ old('parent_name') }}"
+                                   class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm"
+                                   placeholder="Nom parent (optionnel)">
+                            <input name="parent_email" type="email" value="{{ old('parent_email') }}"
+                                   class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm"
+                                   placeholder="Email parent">
+                            <input name="parent_password" type="password"
+                                   class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm"
+                                   placeholder="Mot de passe parent">
+                        </div>
+                    </div>
+
                     <div id="parentResults"
                          class="hidden absolute z-50 mt-2 w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-lg">
                     </div>
@@ -155,6 +190,32 @@
                     <div class="mt-3 rounded-2xl border border-black/10 bg-slate-50 p-3 text-xs text-slate-600">
                         ✅ Sélectionnez un parent depuis la liste pour lier l’élève.
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-[28px] border border-black/10 bg-white/80 p-6 shadow-sm">
+            <h2 class="text-base font-semibold text-slate-900">Compte eleve (portail)</h2>
+            <p class="mt-1 text-xs text-slate-500">Optionnel: cree un compte de connexion eleve.</p>
+
+            <div class="mt-4 flex items-center gap-2">
+                <input type="hidden" name="create_student_account" value="0">
+                <input id="create_student_account" type="checkbox" name="create_student_account" value="1"
+                       class="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                       {{ old('create_student_account') ? 'checked' : '' }}>
+                <label for="create_student_account" class="text-sm font-semibold">Creer un compte eleve</label>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Email eleve</label>
+                    <input type="email" name="student_account_email" value="{{ old('student_account_email') }}"
+                           class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Mot de passe eleve</label>
+                    <input type="password" name="student_account_password"
+                           class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm">
                 </div>
             </div>
         </div>

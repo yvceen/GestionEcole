@@ -16,7 +16,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('super.schools.store') }}"
+    <form method="POST" action="{{ route('super.schools.store') }}" enctype="multipart/form-data"
           class="mt-8 space-y-5 rounded-[28px] border border-black/10 bg-white/80 p-6 shadow-sm max-w-xl">
         @csrf
 
@@ -33,6 +33,13 @@
                    class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5"
                    placeholder="marie-curie" required>
             <p class="mt-2 text-xs text-slate-500">خاص يكون unique (بحال domain).</p>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold mb-1">Logo (optionnel)</label>
+            <input type="file" name="logo" accept="image/*"
+                   class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm">
+            <p class="mt-2 text-xs text-slate-500">PNG/JPG — max 2MB.</p>
         </div>
 
         <hr class="my-2">

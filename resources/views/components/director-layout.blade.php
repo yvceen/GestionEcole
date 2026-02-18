@@ -28,6 +28,25 @@
     if (Route::has('director.reports.index')) {
         $nav[] = ['label' => 'Rapports pédagogiques', 'route' => 'director.reports.index', 'active' => $is('director.reports')];
     }
+
+    $directorAnnouncements = [
+        [
+            'title' => 'Points rouges hebdo',
+            'text' => '9 classes ont moins de 2 cours publiés cette semaine, plan d’accompagnement lancé.',
+            'timestamp' => '07/02/2026',
+            'tag' => 'Monitoring',
+            'recipients' => ['Direction', 'Enseignants'],
+            'notify' => true,
+        ],
+        [
+            'title' => 'Parents en attente',
+            'text' => 'Les parents des 2AC reçoivent aujourd’hui les bulletins numériques avec les liens de rendez-vous.',
+            'timestamp' => 'Aujourd’hui 11h20',
+            'tag' => 'Communications',
+            'recipients' => ['Parents'],
+            'notify' => false,
+        ],
+    ];
 @endphp
 
 <!doctype html>
@@ -60,11 +79,9 @@
         <header class="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl">
             <div class="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
                 <div class="flex h-16 items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="h-10 w-10 rounded-2xl bg-slate-900 text-white grid place-items-center shadow-sm shadow-black/10">
-                            <span class="text-sm font-semibold">D</span>
-                        </div>
-                        <div class="leading-tight">
+                <div class="flex items-center gap-3">
+                    <x-school-logo :size="44" class="shadow-sm" />
+                    <div class="leading-tight">
                             <div class="text-sm font-semibold">{{ $title }}</div>
                             <div class="text-xs text-slate-500">Suivi pédagogique</div>
                         </div>
@@ -134,6 +151,15 @@
 
                 {{-- Main --}}
                 <main>
+                    <div class="mb-6">
+                        <x-announcements-panel
+                            title="Actualités direction"
+                            lead="Synthèse des alertes et communications importantes"
+                            badge="Direction"
+                            accent="from-fuchsia-500 to-indigo-500"
+                            :announcements="$directorAnnouncements"
+                        />
+                    </div>
                     @if(session('success'))
                         <div class="mb-5 rounded-3xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
                             {{ session('success') }}

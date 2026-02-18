@@ -20,6 +20,7 @@ class User extends Authenticatable
     public const ROLE_DIRECTOR    = 'director';
     public const ROLE_TEACHER     = 'teacher';
     public const ROLE_PARENT      = 'parent';
+    public const ROLE_STUDENT     = 'student';
     public const ROLE_CHAUFFEUR   = 'chauffeur';
 
     protected $fillable = [
@@ -67,6 +68,11 @@ class User extends Authenticatable
         return $this->hasMany(\App\Models\Student::class, 'parent_user_id');
     }
 
+    public function studentProfile()
+    {
+        return $this->hasOne(\App\Models\Student::class, 'user_id');
+    }
+
     // ✅ assign teacher ↔ classrooms (موجود عندك و خدام)
     public function teacherClassrooms(): BelongsToMany
     {
@@ -78,7 +84,7 @@ class User extends Authenticatable
     // ✅ teacher ↔ subjects (matières)
     public function subjects(): BelongsToMany
     {
-        return $this->belongsToMany(\App\Models\Subject::class, 'teacher_subject', 'teacher_id', 'subject_id')
+        return $this->belongsToMany(\App\Models\Subject::class, 'teacher_subjects', 'teacher_id', 'subject_id')
             ->withPivot(['school_id', 'assigned_by_user_id'])
             ->withTimestamps();
     }

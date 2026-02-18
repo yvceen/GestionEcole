@@ -1,0 +1,34 @@
+<x-admin-layout title="Nouveau devoir">
+    <h1 class="text-2xl font-semibold text-slate-900">Creer un devoir</h1>
+
+    <form method="POST" action="{{ route('admin.homeworks.store') }}" class="mt-6 space-y-4 rounded-2xl border border-black/10 bg-white p-6">
+        @csrf
+
+        <div>
+            <label class="block text-sm font-semibold mb-1">Classe</label>
+            <select name="classroom_id" class="w-full rounded-xl border-black/10" required>
+                <option value="">-- Choisir --</option>
+                @foreach($classrooms as $classroom)
+                    <option value="{{ $classroom->id }}">{{ $classroom->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold mb-1">Titre</label>
+            <input name="title" class="w-full rounded-xl border-black/10" required />
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold mb-1">Description</label>
+            <textarea name="description" rows="5" class="w-full rounded-xl border-black/10"></textarea>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold mb-1">Date limite</label>
+            <input type="datetime-local" name="due_at" class="w-full rounded-xl border-black/10" />
+        </div>
+
+        <button class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">Enregistrer</button>
+    </form>
+</x-admin-layout>

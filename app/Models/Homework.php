@@ -23,4 +23,19 @@ class Homework extends Model
     protected $casts = [
         'due_at' => 'datetime',
     ];
+
+    public function classroom()
+    {
+        return $this->belongsTo(Classroom::class, 'classroom_id');
+    }
+
+    public function teacher()
+    {
+        return $this->belongsTo(User::class, 'teacher_id');
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(HomeworkAttachment::class, 'homework_id');
+    }
 }

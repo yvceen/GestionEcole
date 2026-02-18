@@ -22,7 +22,13 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('super.schools.update', $school) }}"
+    @php
+        $logoUrl = $school->logo_path
+            ? \Illuminate\Support\Facades\Storage::url($school->logo_path)
+            : asset('images/edulogo.jpg');
+    @endphp
+
+    <form method="POST" action="{{ route('super.schools.update', $school) }}" enctype="multipart/form-data"
           class="mt-6 rounded-[28px] border border-black/5 bg-white p-6 shadow-[0_18px_45px_-30px_rgba(0,0,0,.25)]">
         @csrf
         @method('PUT')
@@ -39,6 +45,18 @@
                 <input name="slug" value="{{ old('slug', $school->slug) }}"
                        class="mt-2 w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-black/10" />
                 <div class="mt-1 text-xs text-slate-500">Optionnel — sera transformé en slug.</div>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="text-sm font-semibold text-slate-800">Logo</label>
+                <div class="mt-2 flex flex-wrap items-center gap-4">
+                    <div class="h-14 w-14 rounded-full overflow-hidden border border-black/10 bg-white shadow-sm">
+                        <img src="{{ $logoUrl }}" alt="Logo école" class="h-full w-full object-cover">
+                    </div>
+                    <input type="file" name="logo" accept="image/*"
+                           class="flex-1 rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-black/10">
+                </div>
+                <div class="mt-1 text-xs text-slate-500">PNG/JPG — max 2MB.</div>
             </div>
 
             <div class="md:col-span-2 flex items-center justify-between rounded-2xl border border-black/5 bg-slate-50 px-4 py-3">

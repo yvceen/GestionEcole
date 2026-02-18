@@ -11,6 +11,9 @@
         @keyframes floaty { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-8px);} }
         .floaty { animation: floaty 7s ease-in-out infinite; }
     </style>
+    <link rel="icon" href="{{ asset('images/edulogo.jpg') }}?v=3">
+    <link rel="shortcut icon" href="{{ asset('images/edulogo.jpg') }}?v=3">
+    <link rel="apple-touch-icon" href="{{ asset('images/edulogo.jpg') }}?v=3">
 </head>
 <body class="min-h-screen bg-[#F6F7FB] text-slate-900">
 
@@ -25,8 +28,8 @@
 
         <div class="mb-6 flex items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center gap-3">
-                <div class="h-10 w-10 rounded-2xl bg-black text-white grid place-items-center shadow-sm">
-                    <span class="text-sm font-semibold">My-Edu</span>
+                <div class="h-12 w-12 rounded-full overflow-hidden shadow">
+                    <img src="{{ asset('images/edulogo.jpg') }}" alt="My Edu" class="h-full w-full object-cover object-center">
                 </div>
                 <div class="leading-tight">
                     <div class="text-sm font-semibold">{{ config('app.name', 'My-Edu') }}</div>
@@ -41,7 +44,7 @@
         </div>
 
         <div class="mt-6 text-center text-xs text-slate-500">
-            Besoin d’aide ? <span class="font-semibold text-slate-700">yvceen@gmail.com</span>
+            Besoin d’aide ? <span class="font-semibold text-slate-700">yassine@myedu.school</span>
         </div>
     </div>
 </div>

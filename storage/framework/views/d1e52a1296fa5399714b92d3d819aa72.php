@@ -28,19 +28,28 @@ foreach ($attributes->all() as $__key => $__value) {
 
 unset($__defined_vars, $__key, $__value); ?>
 
-<?php
-    // يمكنك تبدّل الحروف حسب اسم المنصة
-    $letters = config('app.name') ? strtoupper(substr(config('app.name'), 0, 2)) : 'ed';
-?>
-
 <div <?php echo e($attributes->merge(['class' => 'inline-flex items-center gap-3'])); ?>>
-    
-    <div class="grid place-items-center rounded-2xl bg-slate-900 text-white shadow-sm"
-         style="width: <?php echo e((int)$size); ?>px; height: <?php echo e((int)$size); ?>px;">
-        <span class="text-sm font-semibold tracking-wide"><?php echo e($letters); ?></span>
-    </div>
+    <?php if (isset($component)) { $__componentOriginal349a8403452f43bc1f5d5542ecff4786 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal349a8403452f43bc1f5d5542ecff4786 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.school-logo','data' => ['size' => $size]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('school-logo'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['size' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($size)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal349a8403452f43bc1f5d5542ecff4786)): ?>
+<?php $attributes = $__attributesOriginal349a8403452f43bc1f5d5542ecff4786; ?>
+<?php unset($__attributesOriginal349a8403452f43bc1f5d5542ecff4786); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal349a8403452f43bc1f5d5542ecff4786)): ?>
+<?php $component = $__componentOriginal349a8403452f43bc1f5d5542ecff4786; ?>
+<?php unset($__componentOriginal349a8403452f43bc1f5d5542ecff4786); ?>
+<?php endif; ?>
 
-    
     <div class="leading-tight">
         <div class="text-sm font-semibold text-slate-900">
             <?php echo e(config('app.name', 'My Edu')); ?>
