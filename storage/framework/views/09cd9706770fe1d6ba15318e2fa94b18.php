@@ -1,1 +1,0 @@
-<?php /**PATH C:\xampp\htdocs\schoolapp\resources\views\components\messaging-layout.blade.php ENDPATH**/ ?>
