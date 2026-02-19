@@ -25,11 +25,12 @@ class AppointmentController extends Controller
         ]);
 
         Appointment::create([
+            'parent_user_id' => $user->id,
             'school_id' => $user->school_id ?? null,
             'parent_id' => $user->id,
             'parent_name' => $user->name ?? 'Parent',
             'parent_email' => $user->email ?? null,
-            'parent_phone' => $data['parent_phone'] ?? null,
+            'parent_phone' => $data['parent_phone'] ?? ($user->phone ?? null),
             'title' => $data['title'],
             'message' => $data['message'] ?? null,
             'scheduled_at' => $data['scheduled_at'],
