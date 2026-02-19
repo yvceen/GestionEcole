@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\CourseAttachment;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class CoursesController extends Controller
@@ -71,6 +72,9 @@ class CoursesController extends Controller
         $courses = Course::query()
             ->where('school_id', $schoolId)
             ->whereIn('classroom_id', $classroomIds)
+            ->when(Schema::hasTable('courses') && Schema::hasColumn('courses', 'status'), function ($query) {
+                $query->whereIn('status', ['approved', 'confirmed']);
+            })
             ->when($selectedClassroomId, fn($qq) => $qq->where('classroom_id', $selectedClassroomId))
             ->when($q !== '', function ($qq) use ($q) {
                 $qq->where(function ($w) use ($q) {

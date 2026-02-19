@@ -36,6 +36,24 @@
                 @error('date')<div class="text-sm text-rose-600 mt-1">{{ $message }}</div>@enderror
             </div>
 
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Scope</label>
+                <select name="scope" class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm">
+                    <option value="classroom" @selected(old('scope', 'classroom') === 'classroom')>Classroom</option>
+                    <option value="school" @selected(old('scope') === 'school')>School</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Classe (si scope classroom)</label>
+                <select name="classroom_id" class="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm">
+                    <option value="">-- Choisir une classe --</option>
+                    @foreach(($classrooms ?? collect()) as $classroom)
+                        <option value="{{ $classroom->id }}" @selected((int) old('classroom_id') === (int) $classroom->id)>{{ $classroom->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <div class="flex gap-2">
                 <button class="rounded-2xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-black">
                     Enregistrer

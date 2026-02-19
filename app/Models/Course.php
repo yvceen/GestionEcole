@@ -12,12 +12,23 @@ class Course extends Model
         'school_id',
         'classroom_id',
         'teacher_id',
+        'created_by_user_id',
         'title',
         'description',
-        'file', // خليها حتى إلا ما كنستعملوهاش
+        'published_at',
+        'status',
+        'approved_at',
+        'approved_by',
+        'rejected_at',
+        'rejected_by',
+        'file',
     ];
 
-    // ✅ Relations
+    protected $casts = [
+        'published_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
+    ];
 
     public function classroom()
     {
@@ -29,7 +40,6 @@ class Course extends Model
         return $this->belongsTo(User::class, 'teacher_id');
     }
 
-    // ✅ هذا هو اللي ناقص عندك وسبب الخطأ
     public function attachments()
     {
         return $this->hasMany(CourseAttachment::class, 'course_id');
