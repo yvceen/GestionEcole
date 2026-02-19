@@ -7,6 +7,7 @@ use App\Models\Homework;
 use App\Models\HomeworkAttachment;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class HomeworkController extends Controller
@@ -60,6 +61,9 @@ class HomeworkController extends Controller
             : Homework::query()
                 ->where('school_id', $schoolId)
                 ->whereIn('classroom_id', $classroomIds)
+                ->when(Schema::hasTable('homeworks') && Schema::hasColumn('homeworks', 'status'), function ($query) {
+                    $query->whereIn('status', ['approved', 'confirmed']);
+                })
                 ->when($q !== '', function ($query) use ($q) {
                     $query->where(function ($qq) use ($q) {
                         $qq->where('title', 'like', "%{$q}%")

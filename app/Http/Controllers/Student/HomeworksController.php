@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Homework;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class HomeworksController extends Controller
 {
@@ -26,6 +27,9 @@ class HomeworksController extends Controller
         $homeworks = Homework::query()
             ->where('school_id', $schoolId)
             ->where('classroom_id', $student->classroom_id)
+            ->when(Schema::hasTable('homeworks') && Schema::hasColumn('homeworks', 'status'), function ($query) {
+                $query->whereIn('status', ['approved', 'confirmed']);
+            })
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('title', 'like', "%{$q}%")
