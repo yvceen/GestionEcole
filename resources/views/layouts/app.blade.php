@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'My-Edu') }}</title>
+    <title>MyEdu</title>
 
     {{-- Favicon --}}
     <link rel="icon" href="{{ asset('images/edulogo.jpg') }}">
@@ -20,24 +20,22 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="app-shell-body font-sans antialiased text-slate-900">
-    <x-theme-shell>
-        <div class="min-h-screen">
-            @include('layouts.navigation')
-
+    <x-app-shell>
+        <div class="ui-scope space-y-6">
             @isset($header)
-                <header class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6">
-                    <div class="app-card px-6 py-5">
-                        {{ $header }}
-                    </div>
-                </header>
+                <section class="app-card px-6 py-5">
+                    {{ $header }}
+                </section>
             @endisset
 
-            <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-                <div class="app-card p-4 sm:p-6">
-                    {{ $slot }}
-                </div>
-            </main>
+            @if(session('success'))
+                <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
+            @endif
+
+            <section class="app-card p-4 sm:p-6">
+                {{ $slot }}
+            </section>
         </div>
-    </x-theme-shell>
+    </x-app-shell>
 </body>
 </html>

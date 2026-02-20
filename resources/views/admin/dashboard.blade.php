@@ -52,6 +52,21 @@
         </div>
     </div>
 
+    @if(Route::has('admin.homeworks.index'))
+        <div class="mt-4 rounded-2xl border border-amber-100 bg-amber-50/80 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">Devoirs en attente</p>
+                    <p class="mt-1 text-2xl font-bold text-amber-900 tabular-nums">{{ (int) ($pendingHomeworks ?? 0) }}</p>
+                </div>
+                <a href="{{ route('admin.homeworks.index', ['status' => 'pending']) }}"
+                   class="rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+                    Voir les devoirs
+                </a>
+            </div>
+        </div>
+    @endif
+
     {{-- Stats cards (Premium) --}}
     @php
         $statCard = "group relative overflow-hidden rounded-[28px] border border-black/5 bg-white p-5 shadow-[0_18px_45px_-30px_rgba(0,0,0,.35)] transition hover:-translate-y-0.5 hover:shadow-[0_26px_65px_-40px_rgba(0,0,0,.55)]";

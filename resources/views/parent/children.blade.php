@@ -30,6 +30,12 @@
                                class="rounded-xl border border-black/10 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50">
                                 Voir devoirs
                             </a>
+                            @if(\Illuminate\Support\Facades\Route::has('parent.children.timetable'))
+                                <a href="{{ route('parent.children.timetable', $child) }}"
+                                   class="rounded-xl border border-teal-200 px-3 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50">
+                                    Emploi du temps
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @endforeach

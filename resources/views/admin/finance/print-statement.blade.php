@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ $title ?? 'Relevé' }} — {{ $month ?? '' }}</title>
+  <title>MyEdu</title>
   @vite(['resources/css/app.css'])
   <style>
     @media print {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name', 'SchoolApp') }}</title>
+    <title>MyEdu</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -11,10 +11,21 @@
 <x-theme-shell>
     <div class="min-h-screen relative overflow-hidden">
         <div class="fixed inset-0 -z-30 bg-gradient-to-br from-indigo-500 via-purple-500 to-blue-500"></div>
-        <video autoplay muted loop playsinline class="fixed inset-0 -z-20 w-full h-full object-cover">
+        <div class="hero-video-poster fixed inset-0 -z-20" style="background-image: url('{{ asset('icon.jpg') }}');"></div>
+        <video
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="{{ asset('icon.jpg') }}"
+            class="hero-bg-video fixed inset-0 -z-20 h-full w-full object-cover"
+            style="object-position: center 35%;"
+            aria-hidden="true"
+        >
             <source src="{{ asset('myedubg.mp4') }}" type="video/mp4" />
         </video>
-        <div class="fixed inset-0 -z-10 bg-gradient-to-br from-black/70 via-indigo-900/60 to-blue-900/60"></div>
+        <div class="hero-bg-overlay fixed inset-0 -z-10 bg-gradient-to-br from-black/70 via-indigo-900/60 to-blue-900/60"></div>
         <div class="pointer-events-none fixed inset-0 -z-10">
             <div class="absolute -top-40 -left-40 h-[28rem] w-[28rem] rounded-full bg-cyan-400/30 blur-3xl"></div>
             <div class="absolute top-10 -right-40 h-[32rem] w-[32rem] rounded-full bg-purple-400/30 blur-3xl"></div>
@@ -348,22 +359,32 @@
                     </div>
                 </div>
 
-                <div class="rounded-[28px] border border-white/20 bg-white/10 p-6 backdrop-blur-xl">
+                <div x-data="{ toastOpen: {{ session('success') ? 'true' : 'false' }} }" class="rounded-[28px] border border-white/20 bg-white/10 p-6 backdrop-blur-xl">
                     <div class="text-lg font-semibold">Envoyez-nous un message</div>
 
                     @if(session('success'))
-                        <div class="mt-4 rounded-3xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 shadow-sm">
-                            {{ session('success') }}
+                        <div x-show="toastOpen" x-transition class="mt-4 rounded-3xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 shadow-sm">
+                            Message envoye
+                        </div>
+                    @endif
+
+                    @if($errors->has('contact'))
+                        <div class="mt-4 rounded-3xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-900 shadow-sm">
+                            {{ $errors->first('contact') }}
                         </div>
                     @endif
 
                     <form class="mt-5 space-y-3" action="{{ route('contact.send') }}" method="POST">
                         @csrf
+                        <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
                         <div>
                             <label class="text-xs text-white/70">Nom complet</label>
                             <input name="name" value="{{ old('name') }}"
                                    class="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-cyan-300/60"
                                    placeholder="Ex: Ahmed El…">
+                            @error('name')
+                                <p class="mt-1 text-xs text-red-200">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
@@ -371,6 +392,9 @@
                             <input type="email" name="email" value="{{ old('email') }}"
                                    class="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-cyan-300/60"
                                    placeholder="email@exemple.com">
+                            @error('email')
+                                <p class="mt-1 text-xs text-red-200">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
@@ -378,6 +402,9 @@
                             <input type="text" name="subject" value="{{ old('subject') }}"
                                    class="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-cyan-300/60"
                                    placeholder="Objet de votre message">
+                            @error('subject')
+                                <p class="mt-1 text-xs text-red-200">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
@@ -392,6 +419,9 @@
                             <textarea name="message" rows="4"
                                       class="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-cyan-300/60"
                                       placeholder="Décrivez votre besoin…">{{ old('message') }}</textarea>
+                            @error('message')
+                                <p class="mt-1 text-xs text-red-200">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <button class="mt-2 inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:scale-[1.02] hover:shadow-indigo-500/50">
