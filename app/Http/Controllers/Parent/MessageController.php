@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Parent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMessageRequest;
 use App\Models\Message;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class MessageController extends Controller
@@ -22,60 +22,115 @@ class MessageController extends Controller
         return $schoolId;
     }
 
-    public function index()
+    private function messageColumns(): array
     {
-        $schoolId = $this->schoolId();
-        $parentId = Auth::id();
+        return Schema::hasTable('messages') ? Schema::getColumnListing('messages') : [];
+    }
 
-        abort_unless($parentId, 401, 'User not authenticated.');
+    private function targetColumns(array $columns): array
+    {
+        $hasTarget = in_array('target_type', $columns, true) && in_array('target_id', $columns, true);
+        $hasRecipient = in_array('recipient_type', $columns, true) && in_array('recipient_id', $columns, true);
 
-        $query = Message::query()
-            ->where('school_id', $schoolId)
-            ->where('status', 'approved')
-            ->where(function ($qq) use ($parentId) {
-                $qq->where(function ($x) use ($parentId) {
-                    $x->where('target_type', 'user')->where('target_id', $parentId);
-                })->orWhere(function ($x) use ($parentId) {
-                    $x->where('target_type', 'user')
-                        ->whereNotNull('target_user_ids')
-                        ->whereJsonContains('target_user_ids', $parentId);
-                });
-            });
-
-        // Classroom messages for parent via students.parent_user_id
-        if (
-            Schema::hasTable('students')
-            && Schema::hasColumn('students', 'parent_user_id')
-            && Schema::hasColumn('students', 'classroom_id')
-        ) {
-            $classroomIds = DB::table('students')
-                ->where('parent_user_id', $parentId)
-                ->whereNotNull('classroom_id')
-                ->pluck('classroom_id')
-                ->unique()
-                ->values()
-                ->all();
-
-            if (!empty($classroomIds)) {
-                $query->orWhere(function ($x) use ($classroomIds, $schoolId) {
-                    $x->where('school_id', $schoolId)
-                        ->where('status', 'approved')
-                        ->where('target_type', 'classroom')
-                        ->whereIn('target_id', $classroomIds);
-                });
-            }
+        if ($hasTarget) {
+            return ['type' => 'target_type', 'id' => 'target_id'];
         }
 
-        $messages = $query->latest('created_at')->paginate(15);
+        if ($hasRecipient) {
+            return ['type' => 'recipient_type', 'id' => 'recipient_id'];
+        }
 
-        return view('parent.messages.index', compact('messages'));
+        return [];
+    }
+
+    public function index()
+    {
+        try {
+            $schoolId = $this->schoolId();
+            $parentId = Auth::id();
+
+            abort_unless($parentId, 401, 'User not authenticated.');
+
+            $columns = $this->messageColumns();
+            $target = $this->targetColumns($columns);
+
+            $query = Message::query();
+
+            if (in_array('school_id', $columns, true)) {
+                $query->where('school_id', $schoolId);
+            }
+
+            if (in_array('status', $columns, true)) {
+                $query->where('status', 'approved');
+            }
+
+            if (empty($target)) {
+                $messages = collect();
+
+                return view('parent.messages.index', compact('messages'));
+            }
+
+            $typeColumn = $target['type'];
+            $idColumn = $target['id'];
+            $hasTargetUserIds = $typeColumn === 'target_type' && in_array('target_user_ids', $columns, true);
+
+            $query->where(function ($qq) use ($typeColumn, $idColumn, $parentId, $hasTargetUserIds) {
+                $qq->where(function ($x) use ($typeColumn, $idColumn, $parentId) {
+                    $x->where($typeColumn, 'user')->where($idColumn, $parentId);
+                });
+
+                if ($hasTargetUserIds) {
+                    $qq->orWhere(function ($x) use ($parentId) {
+                        $x->where('target_type', 'user')
+                            ->whereNotNull('target_user_ids')
+                            ->whereJsonContains('target_user_ids', $parentId);
+                    });
+                }
+            });
+
+            if (
+                Schema::hasTable('students')
+                && Schema::hasColumn('students', 'parent_user_id')
+                && Schema::hasColumn('students', 'classroom_id')
+            ) {
+                $classroomIds = DB::table('students')
+                    ->where('parent_user_id', $parentId)
+                    ->whereNotNull('classroom_id')
+                    ->pluck('classroom_id')
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                if (!empty($classroomIds)) {
+                    $query->orWhere(function ($x) use ($classroomIds, $schoolId, $columns, $typeColumn, $idColumn) {
+                        if (in_array('school_id', $columns, true)) {
+                            $x->where('school_id', $schoolId);
+                        }
+
+                        if (in_array('status', $columns, true)) {
+                            $x->where('status', 'approved');
+                        }
+
+                        $x->where($typeColumn, 'classroom')
+                            ->whereIn($idColumn, $classroomIds);
+                    });
+                }
+            }
+
+            $messages = $query->latest('created_at')->paginate(15);
+
+            return view('parent.messages.index', compact('messages'));
+        } catch (\Throwable $e) {
+            Log::error($e);
+
+            return back()->withErrors('Unable to load messages.');
+        }
     }
 
     public function create()
     {
         $schoolId = $this->schoolId();
 
-        // Recipients: admins + teachers + director in same school
         $recipients = collect();
         if (Schema::hasTable('users') && Schema::hasColumn('users', 'role') && Schema::hasColumn('users', 'school_id')) {
             $recipients = DB::table('users')
@@ -94,16 +149,14 @@ class MessageController extends Controller
     {
         $schoolId = $this->schoolId();
         $parent = Auth::user();
-
         $data = $request->validated();
+        $columns = $this->messageColumns();
+        $target = $this->targetColumns($columns);
 
-        $message = Message::create([
+        $payload = [
             'school_id' => $schoolId,
             'sender_id' => $parent->id,
             'sender_role' => $parent->role ?? 'parent',
-            'target_type' => 'user',
-            'target_id' => (int) $data['recipient_id'],
-            'target_user_ids' => null,
             'subject' => $data['subject'] ?? null,
             'body' => $data['body'],
             'approval_required' => 0,
@@ -113,7 +166,18 @@ class MessageController extends Controller
             'rejected_by' => null,
             'rejected_at' => null,
             'rejection_reason' => null,
-        ]);
+        ];
+
+        if (!empty($target)) {
+            $payload[$target['type']] = 'user';
+            $payload[$target['id']] = (int) $data['recipient_id'];
+        }
+
+        if (in_array('target_user_ids', $columns, true)) {
+            $payload['target_user_ids'] = null;
+        }
+
+        $message = Message::create($payload);
 
         return redirect()->route('parent.messages.show', $message)->with('success', 'Message envoye.');
     }
@@ -122,32 +186,50 @@ class MessageController extends Controller
     {
         $schoolId = $this->schoolId();
         $parentId = Auth::id();
+        $columns = $this->messageColumns();
+        $target = $this->targetColumns($columns);
 
-        abort_unless((int) $message->school_id === $schoolId, 404);
-        abort_unless($message->status === 'approved', 403);
+        if (in_array('school_id', $columns, true)) {
+            abort_unless((int) $message->school_id === $schoolId, 404);
+        }
 
-        $isDirect =
-            ($message->target_type === 'user' && (int) $message->target_id === (int) $parentId)
-            || (
-                $message->target_type === 'user'
+        if (in_array('status', $columns, true)) {
+            abort_unless($message->status === 'approved', 403);
+        }
+
+        $isDirect = false;
+        if (!empty($target)) {
+            $typeColumn = $target['type'];
+            $idColumn = $target['id'];
+            $typeValue = $message->{$typeColumn} ?? null;
+            $idValue = (int) ($message->{$idColumn} ?? 0);
+
+            $isDirect = ($typeValue === 'user' && $idValue === (int) $parentId);
+
+            if (
+                !$isDirect
+                && $typeColumn === 'target_type'
                 && is_array($message->target_user_ids)
-                && in_array((int) $parentId, array_map('intval', $message->target_user_ids), true)
-            );
+            ) {
+                $isDirect = $typeValue === 'user'
+                    && in_array((int) $parentId, array_map('intval', $message->target_user_ids), true);
+            }
+        }
 
         if ($isDirect) {
             return view('parent.messages.show', compact('message'));
         }
 
-        // Classroom message for parent's children via students.parent_user_id
         if (
-            $message->target_type === 'classroom'
+            !empty($target)
+            && ($message->{$target['type']} ?? null) === 'classroom'
             && Schema::hasTable('students')
             && Schema::hasColumn('students', 'parent_user_id')
             && Schema::hasColumn('students', 'classroom_id')
         ) {
             $hasChildInClassroom = DB::table('students')
                 ->where('parent_user_id', $parentId)
-                ->where('classroom_id', (int) $message->target_id)
+                ->where('classroom_id', (int) ($message->{$target['id']} ?? 0))
                 ->exists();
 
             abort_unless($hasChildInClassroom, 403);

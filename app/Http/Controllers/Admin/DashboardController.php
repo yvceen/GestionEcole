@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Student;
 use App\Models\Classroom;
+use App\Models\Homework;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -29,6 +31,17 @@ class DashboardController extends Controller
         $parentsCount  = User::query()->where('school_id', $schoolId)->where('role', 'parent')->count();
 
         $now = Carbon::now();
+        $pendingHomeworks = 0;
+        if (Schema::hasTable('homeworks') && Schema::hasColumn('homeworks', 'status')) {
+            $pendingHomeworks = Homework::query()
+                ->where('school_id', $schoolId)
+                ->where(function ($q) {
+                    $q->whereNull('status')
+                        ->orWhere('status', '')
+                        ->orWhereIn('status', ['pending', 'draft']);
+                })
+                ->count();
+        }
 
         // ✅ Revenue this month (scoped)
         $revenueThisMonth = (float) DB::table('payments')
@@ -94,7 +107,8 @@ class DashboardController extends Controller
             'chartValues',
             'chartKeys',
             'selected',
-            'monthPayments'
+            'monthPayments',
+            'pendingHomeworks'
         ));
     }
 }

@@ -26,6 +26,11 @@ class Classroom extends Model
         return $this->hasOne(\App\Models\ClassroomFee::class);
     }
 
+    public function timetables()
+    {
+        return $this->hasMany(\App\Models\Timetable::class);
+    }
+
     // ✅ حيدنا type-hint باش مايبقاش كيتخلط App\Models\BelongsToMany مع Illuminate...
     public function teachers()
     {

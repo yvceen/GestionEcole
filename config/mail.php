@@ -1,5 +1,14 @@
 <?php
 
+$smtpFromRaw = (string) env('SMTP_FROM', '');
+$smtpFromAddress = null;
+$smtpFromName = null;
+
+if ($smtpFromRaw !== '' && preg_match('/^(.*)<(.+)>$/', $smtpFromRaw, $matches)) {
+    $smtpFromName = trim($matches[1], " \t\n\r\0\x0B\"'");
+    $smtpFromAddress = trim($matches[2]);
+}
+
 return [
 
     /*
@@ -41,10 +50,10 @@ return [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
             'url' => env('MAIL_URL'),
-            'host' => env('MAIL_HOST', '127.0.0.1'),
-            'port' => env('MAIL_PORT', 2525),
-            'username' => env('MAIL_USERNAME'),
-            'password' => env('MAIL_PASSWORD'),
+            'host' => env('SMTP_HOST', env('MAIL_HOST', '127.0.0.1')),
+            'port' => env('SMTP_PORT', env('MAIL_PORT', 2525)),
+            'username' => env('SMTP_USER', env('MAIL_USERNAME')),
+            'password' => env('SMTP_PASS', env('MAIL_PASSWORD')),
             'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
@@ -111,8 +120,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'address' => $smtpFromAddress ?: env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'name' => $smtpFromName ?: env('MAIL_FROM_NAME', 'Example'),
     ],
 
 ];

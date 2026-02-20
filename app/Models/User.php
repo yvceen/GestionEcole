@@ -100,4 +100,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(\App\Models\StudentNote::class, 'created_by_user_id');
     }
+
+    public function timetableSlots(): HasMany
+    {
+        return $this->hasMany(\App\Models\Timetable::class, 'teacher_id');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(\App\Models\AppNotification::class, 'recipient_user_id');
+    }
+
+    public function parentNotifications(): HasMany
+    {
+        return $this->notifications();
+    }
 }

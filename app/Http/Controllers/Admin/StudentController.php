@@ -77,8 +77,8 @@ class StudentController extends Controller
                 'id' => $s->id,
                 'label' => $s->full_name,
                 'meta' => ($s->classroom?->name ?? '-') .
-                    ' • Parent: ' . ($s->parentUser?->name ?? '-') .
-                    ' • ' . ($s->parentUser?->phone ?? '-'),
+                    ' â€¢ Parent: ' . ($s->parentUser?->name ?? '-') .
+                    ' â€¢ ' . ($s->parentUser?->phone ?? '-'),
             ]);
 
         return response()->json($items);
@@ -274,9 +274,15 @@ class StudentController extends Controller
         return view('admin.students.edit', compact('student', 'classrooms', 'parents', 'fee', 'routes', 'vehicles', 'transportAssignment'));
     }
 
+    public function show(Student $student)
+    {
+        return redirect()->route('admin.students.edit', $student);
+    }
+
     public function update(UpdateStudentRequest $request, Student $student)
     {
         $data = $request->validated();
+        $schoolId = (int) app('current_school_id');
 
         $student->update([
             'full_name' => $data['full_name'],
@@ -299,7 +305,6 @@ class StudentController extends Controller
             ]
         );
 
-        $schoolId = (int) app('current_school_id');
         $transportEnabled = (bool) ($data['transport_enabled'] ?? false);
         $routeId = (int) ($data['transport_route_id'] ?? 0);
         $vehicleId = (int) ($data['transport_vehicle_id'] ?? 0);

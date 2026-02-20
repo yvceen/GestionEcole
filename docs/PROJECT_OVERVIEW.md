@@ -1,6 +1,88 @@
 # Project Overview (Owner Level)
 
-Last audited: 2026-02-18
+Last audited: 2026-02-19
+
+## Latest modification snapshot (2026-02-19)
+
+- Multi-school subdomain readiness hardened:
+  - `SetCurrentSchool` resolves school from host using `APP_BASE_DOMAINS` (`{slug}.myedu.test`, `{slug}.myedu.school`).
+  - Fallback to authenticated `user.school_id` preserved for backward compatibility.
+  - Non-super user safety: host-school mismatch returns 403.
+  - School context enforcement applies only to school role spaces (`admin|teacher|parent|student|director`) to avoid breaking auth/profile/public routes.
+  - Shared bindings available to all views: `currentSchool`, `current_school`, `current_school_id`.
+- Schools schema guard migration added:
+  - `2026_02_19_233000_ensure_schools_slug_and_logo_columns.php`
+  - ensures `slug` + `logo_path`, backfills unique slugs, enforces unique slug index.
+- Unified navbar branding consistency:
+  - Shared navbar keeps single component architecture.
+  - Always shows MyEdu logo + label, plus school logo/name when available.
+  - Mobile sidebar click issue fixed by moving toggle state ownership to `app-shell`.
+- Session/subdomain deployment guidance:
+  - `.env.example` documents `APP_BASE_DOMAINS` and `SESSION_DOMAIN` recommendations for local/prod.
+
+- Navbar mobile hamburger fix:
+  - Root cause: logique de toggle mobile implementee dans la navbar via style inline sur le sidebar, entrainant un comportement non fiable.
+  - Fix: gestion d'etat mobile du sidebar deplacee dans `x-app-shell` avec events Alpine depuis `x-app-navbar`.
+  - UX: overlay mobile, fermeture click-outside, fermeture ESC, accessibilite `aria-expanded/aria-controls`.
+  - Files: `resources/views/components/app-shell.blade.php`, `resources/views/components/app-navbar.blade.php`.
+
+- Unified Navbar System (single component) deployed:
+  - source of truth: `resources/views/components/app-navbar.blade.php`
+  - shared shell integration: `resources/views/components/app-shell.blade.php`
+  - all role layouts using `x-app-shell` now render exactly the same navbar UI/behavior
+  - dynamic school branding (logo + school name) based on current school context
+  - route-safe role quick links + notifications + profile/logout controls
+- Current school context API harmonized:
+  - middleware now binds both `current_school` (legacy) and `currentSchool` aliases
+
+- P0 fixed for teacher homework 500:
+  - Root cause in logs: `SQLSTATE[HY000]: Field 'school_id' doesn't have a default value` during insert into `homework_attachments`.
+  - Fix applied in `Teacher\\HomeworkController@store` to include `school_id` when the column exists.
+- Homework admin-approval workflow is now complete:
+  - Teacher create => `pending`
+  - Admin routes: `admin.homeworks.index/show/approve/reject`
+  - Admin navigation includes visible sidebar entry `Devoirs` + dashboard shortcut card for pending items
+  - Admin table improved (search, status filter, pending-first, stats, actions)
+  - Parent/student visibility is restricted to approved homeworks (schema-aware fallback preserved)
+- Multi-role notifications upgraded with strict recipient targeting:
+  - `notifications` supports `recipient_user_id` + `recipient_role` (backward-compatible with legacy `user_id`)
+  - Unified service `NotificationService::notifyUsers(...)` for bulk targeted delivery (no fallback broadcast)
+  - Connected triggers:
+    - teacher homework submit -> admins of same school only (pending alert)
+    - appointments approve/reject -> requesting parent only
+    - messages -> exact targeted users or classroom parents only
+    - homeworks/courses approve -> parents + students + owner teacher in scope
+    - homeworks/courses reject -> owner teacher only
+    - news scope classroom/school -> only parents/students in selected scope
+- Notification bell/pages are available for all core roles:
+  - `/admin/notifications`
+  - `/teacher/notifications`
+  - `/student/notifications`
+  - `/parent/notifications`
+
+- Parent Notification System added with strict targeting (no implicit/global broadcast):
+  - Notification storage table (`notifications`) now persists one row per parent recipient
+  - Shared service `App\Services\NotificationService` handles recipient filtering + bulk inserts
+  - Connected modules:
+    - appointments approve/reject
+    - admin messages (direct parent and classroom targeting)
+    - homeworks (admin approval only)
+    - courses (admin approval only)
+    - news (scope: classroom default, or school)
+  - Parent bell + notifications page added (`/parent/notifications`)
+- Rendez-vous admin workflow upgraded:
+  - Parent request creation remains at `/parent/appointments/create` -> `POST /parent/appointments`
+  - Admin review actions added: `GET /admin/appointments/{appointment}`, `POST /admin/appointments/{appointment}/approve`, `POST /admin/appointments/{appointment}/reject`
+  - Status normalization hardened for legacy values (`draft/confirmed/archived`) to canonical `pending/approved/rejected`
+  - Admin table refreshed with search + status filters + pending-first ordering + quick stats cards
+  - Review metadata migration added: `approved_at`, `approved_by`, `rejected_at`, `rejected_by`
+- Timetable module is now active across roles:
+  - Admin CRUD + planning settings + drag/drop move endpoint (`/admin/timetable`, `/admin/timetable/settings`, `PUT /admin/timetable/{timetable}/move`)
+  - Student read view (`/student/timetable`)
+  - Parent child view (`/parent/children/{student}/timetable`)
+  - Teacher read view (`/teacher/timetable`)
+- Messaging controllers were hardened for schema variants (`target_*` vs `recipient_*`) to avoid SQL unknown-column 500 errors.
+- Route inventory refreshed from runtime (`php artisan route:list --json`).
 
 ## 1) What this project is
 
@@ -94,15 +176,22 @@ Last audited: 2026-02-18
 ### Main modules/features
 - Admin:
   - Students, users, structure (levels/classrooms), finance, subjects, transport, messaging
+  - Timetable management (weekly schedule + settings + move/resize support)
   - Content modules: news, appointments, school-life
+  - Appointments module: review workflow (`pending -> approved/rejected`) with admin timestamps/actor tracking
+  - Targeted parent notifications wired on appointments/messages/homeworks/courses/news events
   - Courses/homeworks creation endpoints exist
 - Teacher:
-  - Courses, homeworks, assessments, grades, attendance, messaging
+  - Courses, homeworks, assessments, grades, attendance, messaging, timetable (read)
 - Parent:
   - Dashboard, courses/homeworks, attachments download, messaging, appointments
-  - Child-specific routes for each linked student
+  - Child-specific routes for each linked student, including timetable
+  - Appointment request form fields: `title`, `scheduled_at`, `parent_phone`, `message`
+  - Notification center + bell:
+    - `/parent/notifications`
+    - `/parent/notifications/{notification}/open` (mark read on open)
 - Student:
-  - Dashboard, own classroom courses/homeworks
+  - Dashboard, own classroom courses/homeworks, timetable
 - Director:
   - Monitoring, teachers/students oversight, reports, councils, results, support, exports, messaging
 - Super admin:
@@ -130,6 +219,10 @@ Messaging and operations:
 - `messages`
 - `appointments`, `news`, `school_lives`
 - `transport_assignments`, `routes`, `route_stops`, `vehicles`
+- `timetables`, `timetable_settings`
+- Appointments review columns: `approved_at`, `approved_by`, `rejected_at`, `rejected_by`
+- Parent notifications table: `notifications` (`user_id`, `type`, `title`, `body`, `data`, `read_at`)
+- Notification targeting columns (backward-safe): `recipient_user_id`, `recipient_role`
 
 Framework/system:
 - `migrations`, `sessions`, `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `password_reset_tokens`
@@ -170,21 +263,32 @@ Key relationships (from live foreign keys):
   - Students: `/admin/students` (`index/create/store/edit/update/destroy`)
   - Users: `/admin/users` (`index/create/store/edit/update/destroy`)
   - Subjects: `/admin/subjects` (`index/create/store/edit/update/destroy`)
+  - Timetable: `/admin/timetable` (`index/create/store/edit/update/destroy/move`), `/admin/timetable/settings`
+  - Appointments:
+    - parent request: `/parent/appointments/create`, `POST /parent/appointments`
+    - admin review: `/admin/appointments`, `/admin/appointments/{appointment}`, `POST /admin/appointments/{appointment}/approve`, `POST /admin/appointments/{appointment}/reject`
+  - Parent notifications:
+    - list: `/parent/notifications`
+    - open+read: `/parent/notifications/{notification}/open`
+    - explicit mark read: `POST /parent/notifications/{notification}/read`
+  - Homework/Course approval endpoints for parent notifications:
+    - `POST /admin/homeworks/{homework}/approve`
+    - `POST /admin/courses/{course}/approve`
   - Transport: `/admin/transport/*` resource routes
   - News/Appointments/School-life: admin resource routes
   - Teacher content: `/teacher/courses`, `/teacher/homeworks`
-  - Parent child views: `/parent/children/{student}/courses`, `/parent/children/{student}/homeworks`
+  - Parent child views: `/parent/children/{student}/courses`, `/parent/children/{student}/homeworks`, `/parent/children/{student}/timetable`
 
 ### Route inventory summary
-- Total routes discovered: 191
-- Auth-protected routes: 173
+- Total routes discovered: 212
+- Auth-protected routes: 194
 - Guest-only routes: 8
 - Prefix counts:
-  - admin: 100
+  - admin: 115
   - director: 21
-  - teacher: 18
-  - parent: 14
-  - student: 3
+  - teacher: 19
+  - parent: 18
+  - student: 4
   - super: 6
 
 ### Complete route table (web)
@@ -419,6 +523,48 @@ Key relationships (from live foreign keys):
   - Redis (only if you switch cache/session/queue to redis)
   - Mail catcher/SMTP if using real mail sending
 
+### Multi-subdomain env recommendations
+- Local (XAMPP + hosts):
+  - `APP_URL=http://myedu.test`
+  - `APP_BASE_DOMAINS=myedu.test,myedu.school`
+  - `SESSION_DOMAIN=.myedu.test`
+  - `SESSION_SECURE_COOKIE=false`
+  - `SESSION_SAME_SITE=lax`
+- Production (Hostinger VPS, HTTPS):
+  - `APP_URL=https://myedu.school`
+  - `APP_BASE_DOMAINS=myedu.school`
+  - `SESSION_DOMAIN=.myedu.school`
+  - `SESSION_SECURE_COOKIE=true`
+  - `SESSION_SAME_SITE=lax`
+  - keep route/middleware unchanged, ensure web server wildcard subdomain points to app.
+
+### Unified Navbar Branding Rule
+- Navbar branding is now school-first:
+  - if `currentSchool.logo_path` (or legacy `logo`) exists, display school logo in navbar.
+  - otherwise fallback to MyEdu logo.
+- School name remains visible in navbar across roles (admin/teacher/parent/student/director/super_admin).
+- Implementation stays compatible with `SetCurrentSchool` host/subdomain resolution and storage symlink (`storage:link`).
+
+### Notifications Page Stabilization
+- Notifications rendering is unified on `resources/views/notifications/index.blade.php` for role routes:
+  - `admin.notifications.index`
+  - `teacher.notifications.index`
+  - `student.notifications.index`
+  - `parent.notifications.index` (via parent controller returning the same view)
+- Open/read actions remain role-safe and ownership-protected.
+- Empty-state fallback is explicit: `No notifications yet`.
+
+### Deploy Readiness Notes
+- Build/caching pipeline currently validates successfully:
+  - `npm run build`
+  - `php artisan config:cache`
+  - `php artisan route:cache`
+  - `php artisan view:cache`
+- Tests pass (`32 passed`) when configuration cache is cleared before test execution (`php artisan config:clear`), then `php artisan test`.
+- Infrastructure requirements for VPS should include common Laravel extensions and additionally `intl`, `gd`, `zip` for operational completeness.
+- Repo hygiene requirement before deploy:
+  - do not version compiled Blade cache files under `storage/framework/views`.
+
 ### First successful run checklist
 - [ ] `php artisan migrate --seed` succeeds
 - [ ] `php artisan route:list` succeeds
@@ -430,13 +576,13 @@ Key relationships (from live foreign keys):
 ## 6) Missing / broken / risk analysis
 
 ### Confirmed broken/incomplete
-- `Admin/FinanceController::printStatement()` currently does `abort(404)`
-- `Admin/FinanceController::unpaid()` currently returns an empty JSON array
+- No P0 blocker confirmed in this audit.
+- Areas still requiring focused validation: timetable admin drag/drop constraints and role-specific visibility checks.
 
 ### Runtime/environment risks
-- `.env.example` has malformed DB variable lines with leading spaces before keys (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`)
 - `php artisan db:show` fails locally because PHP `intl` extension is missing (developer tooling gap)
 - Large legacy migration history (duplicate/patch-style migrations) increases install fragility risk despite current successful status
+- Message schema variance across environments (`target_*` vs `recipient_*`) remains a compatibility risk if not handled consistently in new code.
 
 ### Quality gaps
 - Tests focus mostly on auth/profile; little feature coverage for core school modules (students, finance, messaging, transport)
@@ -448,10 +594,9 @@ Key relationships (from live foreign keys):
 - Several files contain mojibake/encoding-corrupted comments, reducing maintainability
 
 ### Prioritized TODO (production readiness)
-1. P0: Implement real `printStatement()` and `unpaid()` logic in admin finance
-2. P0: Fix `.env.example` DB key formatting and validate clean bootstrap from fresh clone
-3. P1: Add end-to-end feature tests for role dashboards + critical CRUD + messaging access boundaries
-4. P1: Improve seeders with realistic role/school/classroom baseline data
-5. P1: Reduce migration complexity where safe (consolidate legacy patch migrations)
-6. P2: Clean repository artifacts and normalize file encoding/comments
-7. P2: Replace default README with project-specific setup/ops documentation
+1. P0: Validate timetable end-to-end (admin CRUD/move + parent/student/teacher visibility and scoping)
+2. P1: Add end-to-end feature tests for role dashboards + critical CRUD + messaging/timetable access boundaries
+3. P1: Improve seeders with realistic role/school/classroom baseline data
+4. P1: Reduce migration complexity where safe (consolidate legacy patch migrations)
+5. P2: Clean repository artifacts and normalize file encoding/comments
+6. P2: Replace default README with project-specific setup/ops documentation
