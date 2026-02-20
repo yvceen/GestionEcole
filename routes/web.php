@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\NotificationCenterController;
 use App\Http\Controllers\ProfileController;
 
 // ======================
@@ -27,6 +28,8 @@ use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentControll
 use App\Http\Controllers\Admin\SchoolLifeController as AdminSchoolLifeController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\HomeworkController as AdminHomeworkController;
+use App\Http\Controllers\Admin\TimetableController as AdminTimetableController;
+use App\Http\Controllers\Admin\TimetableSettingsController as AdminTimetableSettingsController;
 
 // ======================
 // Super Admin
@@ -43,6 +46,8 @@ use App\Http\Controllers\Parent\HomeworkController as ParentHomeworksController;
 use App\Http\Controllers\Parent\MessageController as ParentMessageController;
 use App\Http\Controllers\Parent\AppointmentController as ParentAppointmentController;
 use App\Http\Controllers\Parent\ChildrenController as ParentChildrenController;
+use App\Http\Controllers\Parent\NotificationController as ParentNotificationController;
+use App\Http\Controllers\Parent\TimetableController as ParentTimetableController;
 
 
 // ======================
@@ -55,6 +60,7 @@ use App\Http\Controllers\Teacher\AssessmentsController as TeacherAssessmentsCont
 use App\Http\Controllers\Teacher\GradesController as TeacherGradesController;
 use App\Http\Controllers\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Teacher\MessageController as TeacherMessageController;
+use App\Http\Controllers\Teacher\TimetableController as TeacherTimetableController;
 
 // ======================
 // Student
@@ -62,6 +68,7 @@ use App\Http\Controllers\Teacher\MessageController as TeacherMessageController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\Student\CoursesController as StudentCoursesController;
 use App\Http\Controllers\Student\HomeworksController as StudentHomeworksController;
+use App\Http\Controllers\Student\TimetableController as StudentTimetableController;
 
 // ======================
 // Director
@@ -156,6 +163,7 @@ Route::prefix('admin')
         Route::get('/students/suggest', [StudentController::class, 'suggest'])->name('students.suggest');
         Route::get('/students/{student}/fees', [StudentFeePlanController::class, 'edit'])->name('students.fees.edit');
         Route::put('/students/{student}/fees', [StudentFeePlanController::class, 'update'])->name('students.fees.update');
+        Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
 
         // Finance
         Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
@@ -188,10 +196,25 @@ Route::prefix('admin')
         Route::get('/homeworks', [AdminHomeworkController::class, 'index'])->name('homeworks.index');
         Route::get('/homeworks/create', [AdminHomeworkController::class, 'create'])->name('homeworks.create');
         Route::post('/homeworks', [AdminHomeworkController::class, 'store'])->name('homeworks.store');
+        Route::get('/homeworks/{homework}', [AdminHomeworkController::class, 'show'])->name('homeworks.show');
+        Route::post('/homeworks/{homework}/approve', [AdminHomeworkController::class, 'approve'])->name('homeworks.approve');
+        Route::post('/homeworks/{homework}/reject', [AdminHomeworkController::class, 'reject'])->name('homeworks.reject');
+        Route::post('/courses/{course}/approve', [AdminCourseController::class, 'approve'])->name('courses.approve');
+        Route::post('/courses/{course}/reject', [AdminCourseController::class, 'reject'])->name('courses.reject');
+        Route::get('/timetable/settings', [AdminTimetableSettingsController::class, 'edit'])->name('timetable.settings.edit');
+        Route::put('/timetable/settings', [AdminTimetableSettingsController::class, 'update'])->name('timetable.settings.update');
+        Route::put('/timetable/{timetable}/move', [AdminTimetableController::class, 'updateTimePosition'])->name('timetable.move');
+        Route::resource('timetable', AdminTimetableController::class)->except(['show']);
+        Route::get('/notifications', [NotificationCenterController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/{notification}/open', [NotificationCenterController::class, 'open'])->name('notifications.open');
+        Route::post('/notifications/read-all', [NotificationCenterController::class, 'markAllRead'])->name('notifications.read_all');
 
         // News / Appointments / School Life
         Route::resource('news', AdminNewsController::class)->except(['show']);
         Route::resource('appointments', AdminAppointmentController::class)->except(['show']);
+        Route::get('/appointments/{appointment}', [AdminAppointmentController::class, 'show'])->name('appointments.show');
+        Route::post('/appointments/{appointment}/approve', [AdminAppointmentController::class, 'approve'])->name('appointments.approve');
+        Route::post('/appointments/{appointment}/reject', [AdminAppointmentController::class, 'reject'])->name('appointments.reject');
         Route::resource('school-life', AdminSchoolLifeController::class)->except(['show']);
 
         // Teachers pedagogy
@@ -294,6 +317,11 @@ Route::prefix('teacher')
             Route::post('/', [TeacherAttendanceController::class, 'store'])->name('store');
         });
 
+        Route::get('/timetable', [TeacherTimetableController::class, 'index'])->name('timetable.index');
+        Route::get('/notifications', [NotificationCenterController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/{notification}/open', [NotificationCenterController::class, 'open'])->name('notifications.open');
+        Route::post('/notifications/read-all', [NotificationCenterController::class, 'markAllRead'])->name('notifications.read_all');
+
         // ======================
         // Messages (Teacher)
         // ======================
@@ -322,11 +350,16 @@ Route::prefix('parent')
         Route::get('/children', [ParentChildrenController::class, 'index'])->name('children.index');
         Route::get('/children/{student}/courses', [ParentCoursesController::class, 'childCourses'])->name('children.courses');
         Route::get('/children/{student}/homeworks', [ParentHomeworksController::class, 'childHomeworks'])->name('children.homeworks');
+        Route::get('/children/{student}/timetable', [ParentTimetableController::class, 'childTimetable'])->name('children.timetable');
 
         Route::get('/courses/attachments/{attachment}', [ParentCoursesController::class, 'download'])->name('courses.attachments.download');
         Route::get('/homeworks/attachments/{attachment}', [ParentHomeworksController::class, 'download'])->name('homeworks.attachments.download');
         Route::get('/appointments/create', [ParentAppointmentController::class, 'create'])->name('appointments.create');
         Route::post('/appointments', [ParentAppointmentController::class, 'store'])->name('appointments.store');
+        Route::get('/notifications', [ParentNotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/{notification}/open', [ParentNotificationController::class, 'open'])->name('notifications.open');
+        Route::post('/notifications/{notification}/read', [ParentNotificationController::class, 'markAsRead'])->name('notifications.read');
+        Route::post('/notifications/read-all', [NotificationCenterController::class, 'markAllRead'])->name('notifications.read_all');
         // ======================
         // Messages (Parent)
         // ======================
@@ -350,6 +383,10 @@ Route::prefix('student')
         Route::get('/', [StudentDashboardController::class, 'index'])->name('dashboard');
         Route::get('/courses', [StudentCoursesController::class, 'index'])->name('courses.index');
         Route::get('/homeworks', [StudentHomeworksController::class, 'index'])->name('homeworks.index');
+        Route::get('/timetable', [StudentTimetableController::class, 'index'])->name('timetable.index');
+        Route::get('/notifications', [NotificationCenterController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/{notification}/open', [NotificationCenterController::class, 'open'])->name('notifications.open');
+        Route::post('/notifications/read-all', [NotificationCenterController::class, 'markAllRead'])->name('notifications.read_all');
     });
 
 // =====================================================================
