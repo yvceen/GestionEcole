@@ -1,0 +1,20 @@
+{
+  "appId": "com.myedu.schoolapp",
+  "appName": "Myedu",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://myedu.school",
+    "cleartext": false,
+    "allowNavigation": [
+      "myedu.school",
+      "*.myedu.school"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "allowMixedContent": false
+  }
+}
